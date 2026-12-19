@@ -16,6 +16,11 @@ import { ReviewsAndFooter } from './components/ReviewsAndFooter';
 import { TrustAndMomoSection } from './components/TrustAndMomoSection';
 import { PRODUCTS, SAMPLE_ORDERS } from './data/catalog';
 import {
+  computeProductRating,
+  groupReviewsByProduct,
+  loadAllProductReviews,
+} from './lib/productReviews';
+import {
   DEFAULT_STOREFRONT_SETTINGS,
   loadStorefrontSettings,
   type StorefrontSettings,
@@ -52,6 +57,7 @@ import type {
   OrderRecord,
   PaymentMethod,
   Product,
+  ProductReview,
   ShippingZoneId,
 } from './types/marketplace';
 
@@ -158,6 +164,8 @@ export default function App() {
   const [sellOpen, setSellOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
+  const [openProductToReviews, setOpenProductToReviews] = useState(false);
+  const [reviewsByProduct, setReviewsByProduct] = useState<Record<string, ProductReview[]>>({});
   const [recentlyAddedId, setRecentlyAddedId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -240,6 +248,21 @@ export default function App() {
       active = false;
     };
   }, [authUser?.id]);
+
+  // Load customer product reviews for live catalog & modal ratings
+  useEffect(() => {
+    let active = true;
+    loadAllProductReviews()
+      .then((list) => {
+        if (active) setReviewsByProduct(groupReviewsByProduct(list));
+      })
+      .catch(() => {
+        // Leave baseline ratings untouched if reviews fail to load
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Track Supabase Auth session and load user-owned database records
   useEffect(() => {
@@ -639,10 +662,50 @@ export default function App() {
     showToast('Signed out');
   };
 
-  const storeProducts = useMemo(
-    () => [...dbProducts, ...PRODUCTS],
-    [dbProducts]
-  );
+  const storeProducts = useMemo(() => {
+    return [...dbProducts, ...PRODUCTS].map((product) => {
+      const productReviews = reviewsByProduct[product.id];
+      if (!productReviews || productReviews.length === 0) return product;
+      const { rating, reviewCount } = computeProductRating(product, productReviews);
+      return { ...product, rating, reviewCount };
+    });
+  }, [dbProducts, reviewsByProduct]);
+
+  const resolvedActiveProduct = useMemo(() => {
+    if (!activeProduct) return null;
+    return storeProducts.find((p) => p.id === activeProduct.id) ?? activeProduct;
+  }, [activeProduct, storeProducts]);
+
+  const defaultReviewAuthorName = useMemo(() => {
+    if (customerProfile.fullName.trim()) return customerProfile.fullName.trim();
+    if (authUser?.email) return authUser.email.split('@')[0];
+    return '';
+  }, [customerProfile.fullName, authUser?.email]);
+
+  const handleOpenProductModal = (product: Product, jumpToReviews = false) => {
+    setOpenProductToReviews(jumpToReviews);
+    setActiveProduct(product);
+  };
+
+  const handleReviewAdded = (review: ProductReview, savedToDatabase: boolean) => {
+    setReviewsByProduct((curr) => ({
+      ...curr,
+      [review.productId]: [review, ...(curr[review.productId] ?? [])],
+    }));
+    showToast(
+      savedToDatabase
+        ? 'Thank you! Your review has been posted.'
+        : 'Review posted locally — run schema.sql to sync across devices.'
+    );
+  };
+
+  const handleReviewDeleted = (productId: string, reviewId: string) => {
+    setReviewsByProduct((curr) => ({
+      ...curr,
+      [productId]: (curr[productId] ?? []).filter((r) => r.id !== reviewId),
+    }));
+    showToast('Review removed');
+  };
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const comparedProducts = compareIds
@@ -805,7 +868,8 @@ export default function App() {
           onToggleCompare={handleToggleCompare}
           onOpenCompare={() => setCompareOpen(true)}
           onAddToCart={(product) => handleAddToCart(product)}
-          onOpenProduct={(product) => setActiveProduct(product)}
+          onOpenProduct={(product) => handleOpenProductModal(product, false)}
+          onOpenProductReviews={(product) => handleOpenProductModal(product, true)}
           recentlyAddedId={recentlyAddedId}
         />
 
@@ -860,14 +924,30 @@ export default function App() {
 
       {/* Interactive Modals */}
       <ProductModal
-        key={activeProduct?.id ?? 'closed'}
-        product={activeProduct}
-        isWishlisted={activeProduct ? wishlistIds.includes(activeProduct.id) : false}
-        isCompared={activeProduct ? compareIds.includes(activeProduct.id) : false}
-        onClose={() => setActiveProduct(null)}
+        key={`${resolvedActiveProduct?.id ?? 'closed'}-${openProductToReviews}`}
+        product={resolvedActiveProduct}
+        isWishlisted={
+          resolvedActiveProduct ? wishlistIds.includes(resolvedActiveProduct.id) : false
+        }
+        isCompared={
+          resolvedActiveProduct ? compareIds.includes(resolvedActiveProduct.id) : false
+        }
+        reviews={
+          resolvedActiveProduct ? (reviewsByProduct[resolvedActiveProduct.id] ?? []) : []
+        }
+        defaultAuthorName={defaultReviewAuthorName}
+        currentUserId={authUser?.id ?? null}
+        isAdmin={isAdmin}
+        initialOpenReviews={openProductToReviews}
+        onClose={() => {
+          setActiveProduct(null);
+          setOpenProductToReviews(false);
+        }}
         onToggleWishlist={handleToggleWishlist}
         onToggleCompare={handleToggleCompare}
         onAddToCart={handleAddToCart}
+        onReviewAdded={handleReviewAdded}
+        onReviewDeleted={handleReviewDeleted}
       />
 
       <CompareTray

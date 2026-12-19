@@ -22,6 +22,7 @@ interface CatalogSectionProps {
   onOpenCompare: () => void;
   onAddToCart: (product: Product) => void;
   onOpenProduct: (product: Product) => void;
+  onOpenProductReviews?: (product: Product) => void;
   recentlyAddedId: string | null;
 }
 
@@ -49,6 +50,7 @@ export function CatalogSection({
   onOpenCompare,
   onAddToCart,
   onOpenProduct,
+  onOpenProductReviews,
   recentlyAddedId,
 }: CatalogSectionProps) {
   const [sortBy, setSortBy] = useState<SortOption>('featured');
@@ -246,10 +248,23 @@ export function CatalogSection({
                     <span className="font-semibold text-on-surface-variant">
                       {product.brand}
                     </span>
-                    <span className="inline-flex items-center gap-1 tabular-nums text-on-surface-variant">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onOpenProductReviews
+                          ? onOpenProductReviews(product)
+                          : onOpenProduct(product)
+                      }
+                      title="View reviews or rate this product"
+                      aria-label={`Rated ${product.rating.toFixed(1)} out of 5 from ${product.reviewCount} reviews — click to read or add a review`}
+                      className="inline-flex items-center gap-1 tabular-nums text-on-surface-variant hover:text-primary transition-colors cursor-pointer rounded-md px-1.5 py-0.5 -mr-1.5 hover:bg-surface-low"
+                    >
                       <Star className="w-3.5 h-3.5 fill-tertiary text-tertiary" />
-                      {product.rating.toFixed(1)}
-                    </span>
+                      <span className="font-semibold text-on-surface">
+                        {product.rating.toFixed(1)}
+                      </span>
+                      <span className="text-outline">({product.reviewCount})</span>
+                    </button>
                   </div>
 
                   <button

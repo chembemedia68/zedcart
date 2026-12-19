@@ -270,3 +270,13 @@ CREATE POLICY "Admins can delete merchant requests"
   ON public.merchant_requests FOR DELETE TO authenticated
   USING (public.is_admin());
 
+-- 9. Admin moderation policy for customer product reviews (applied when table exists)
+DO $$
+BEGIN
+  IF to_regclass('public.product_reviews') IS NOT NULL THEN
+    EXECUTE 'DROP POLICY IF EXISTS "Admins can delete product reviews" ON public.product_reviews';
+    EXECUTE 'CREATE POLICY "Admins can delete product reviews" ON public.product_reviews FOR DELETE TO authenticated USING (public.is_admin())';
+  END IF;
+END $$;
+
+

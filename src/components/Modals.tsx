@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   CheckCircle2,
   ChevronDown,
@@ -22,35 +22,65 @@ import {
   type StorefrontSettings,
 } from '../lib/storefrontSettings';
 import { submitMerchantRequest } from '../lib/supabaseAdmin';
-import type { OrderRecord, Product } from '../types/marketplace';
+import type { OrderRecord, Product, ProductReview } from '../types/marketplace';
 import { ProductArtwork } from './ProductArtwork';
+import { ProductReviewsPanel } from './ProductReviewsPanel';
 
 interface ProductModalProps {
   product: Product | null;
   isWishlisted: boolean;
   isCompared: boolean;
+  reviews?: ProductReview[];
+  defaultAuthorName?: string;
+  currentUserId?: string | null;
+  isAdmin?: boolean;
+  initialOpenReviews?: boolean;
   onClose: () => void;
   onToggleWishlist: (id: string) => void;
   onToggleCompare: (id: string) => void;
   onAddToCart: (product: Product, variantLabel: string, qty: number, unitPrice: number) => void;
+  onReviewAdded?: (review: ProductReview, savedToDatabase: boolean) => void;
+  onReviewDeleted?: (productId: string, reviewId: string) => void;
 }
 
 export function ProductModal({
   product,
   isWishlisted,
   isCompared,
+  reviews = [],
+  defaultAuthorName = '',
+  currentUserId,
+  isAdmin = false,
+  initialOpenReviews = false,
   onClose,
   onToggleWishlist,
   onToggleCompare,
   onAddToCart,
+  onReviewAdded,
+  onReviewDeleted,
 }: ProductModalProps) {
   const [variantIdx, setVariantIdx] = useState(0);
   const [qty, setQty] = useState(1);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!product || !initialOpenReviews) return;
+    const timer = window.setTimeout(() => {
+      const target = scrollContainerRef.current?.querySelector('#product-reviews-section');
+      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [product, initialOpenReviews]);
 
   if (!product) return null;
 
   const selectedVariant = product.variants[variantIdx] ?? product.variants[0];
   const unitPrice = product.price + (selectedVariant.priceDelta ?? 0);
+
+  const jumpToReviews = () => {
+    const target = scrollContainerRef.current?.querySelector('#product-reviews-section');
+    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={product.name}>
@@ -61,167 +91,200 @@ export function ProductModal({
         className="absolute inset-0 bg-black/50 backdrop-blur-[1px] cursor-pointer"
       />
 
-      <div className="relative z-10 w-full max-w-3xl bg-surface-lowest rounded-3xl overflow-hidden shadow-2xl grid md:grid-cols-2 max-h-[90vh] overflow-y-auto animate-modal-in">
+      <div className="relative z-10 w-full max-w-3xl bg-surface-lowest rounded-3xl shadow-2xl overflow-hidden animate-modal-in">
         <button
           type="button"
           onClick={onClose}
           aria-label="Close product details"
-          className="absolute top-4 right-4 z-20 w-9 h-9 rounded-xl bg-surface-lowest/90 border border-outline-variant/50 flex items-center justify-center text-on-surface hover:bg-surface-low cursor-pointer"
+          className="absolute top-4 right-4 z-30 w-9 h-9 rounded-xl bg-surface-lowest/95 border border-outline-variant/60 flex items-center justify-center text-on-surface hover:bg-surface-low cursor-pointer shadow-sm"
         >
           <X className="w-4 h-4" />
         </button>
 
-        {/* Left Image */}
-        <div className="bg-surface-low aspect-[4/3] md:aspect-auto md:min-h-[420px] relative">
-          <ProductArtwork product={product} />
+        <div
+          ref={scrollContainerRef}
+          className="max-h-[90vh] overflow-y-auto"
+        >
+        <div className="grid md:grid-cols-2">
+          {/* Left Image */}
+          <div className="bg-surface-low aspect-[4/3] md:aspect-auto md:min-h-[420px] relative overflow-hidden">
+            <ProductArtwork product={product} />
+          </div>
+
+          {/* Right Purchase Module */}
+          <div className="p-6 sm:p-8 flex flex-col gap-5">
+            <div>
+              <div className="flex items-center gap-2 text-xs text-outline mb-1.5">
+                <span className="font-semibold text-on-surface-variant">
+                  {product.brand}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>{product.categoryLabel}</span>
+              </div>
+              <h2 className="font-display text-2xl font-bold text-on-background mb-2 pr-8">
+                {product.name}
+              </h2>
+              <div className="flex flex-wrap items-center gap-2 text-xs text-on-surface-variant tabular-nums">
+                <button
+                  type="button"
+                  onClick={jumpToReviews}
+                  className="inline-flex items-center gap-1.5 hover:text-primary transition-colors cursor-pointer"
+                >
+                  <span className="inline-flex items-center gap-1 font-semibold text-tertiary">
+                    <Star className="w-3.5 h-3.5 fill-current" />
+                    {product.rating.toFixed(1)}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span className="underline decoration-outline-variant underline-offset-2">
+                    {product.reviewCount} {product.reviewCount === 1 ? 'review' : 'reviews'}
+                  </span>
+                </button>
+                <span aria-hidden="true">·</span>
+                <span className="text-secondary font-semibold">
+                  {product.inStock ? 'In Stock' : 'Out of Stock'}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-baseline gap-3 tabular-nums">
+              <span className="font-display text-3xl font-bold text-primary">
+                {formatZmw(unitPrice)}
+              </span>
+              {product.originalPrice && (
+                <span className="text-sm text-outline line-through">
+                  {formatZmw(product.originalPrice + (selectedVariant.priceDelta ?? 0))}
+                </span>
+              )}
+            </div>
+
+            <p className="text-sm text-on-surface-variant leading-relaxed">
+              {product.description}
+            </p>
+
+            {/* Variants */}
+            <div>
+              <p className="text-xs font-semibold text-on-surface-variant mb-2">
+                Option
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {product.variants.map((v, idx) => (
+                  <button
+                    key={v.label}
+                    type="button"
+                    onClick={() => setVariantIdx(idx)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                      idx === variantIdx
+                        ? 'border-primary bg-primary text-white'
+                        : 'border-outline-variant/80 text-on-surface hover:border-primary'
+                    }`}
+                  >
+                    {v.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Key Highlights */}
+            {product.highlights.length > 0 && (
+              <ul className="space-y-1.5 text-xs text-on-surface-variant border-t border-outline-variant/40 pt-4">
+                {product.highlights.map((h) => (
+                  <li key={h} className="flex items-start gap-2">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-secondary shrink-0 mt-0.5" />
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {/* Quantity + Add to Cart */}
+            <div className="mt-auto pt-2 flex items-center gap-2.5">
+              <div className="inline-flex items-center border border-outline-variant/80 rounded-xl">
+                <button
+                  type="button"
+                  onClick={() => setQty((q) => Math.max(1, q - 1))}
+                  aria-label="Decrease quantity"
+                  className="w-10 h-11 flex items-center justify-center hover:bg-surface-low rounded-l-xl cursor-pointer"
+                >
+                  <Minus className="w-4 h-4" />
+                </button>
+                <span className="w-8 text-center text-sm font-semibold tabular-nums">
+                  {qty}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setQty((q) => q + 1)}
+                  aria-label="Increase quantity"
+                  className="w-10 h-11 flex items-center justify-center hover:bg-surface-low rounded-r-xl cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  onAddToCart(product, selectedVariant.label, qty, unitPrice);
+                  onClose();
+                }}
+                className="flex-1 inline-flex items-center justify-center gap-2 h-11 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary-container transition-colors cursor-pointer"
+              >
+                <ShoppingCart className="w-4 h-4" />
+                <span>Add to Cart</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onToggleCompare(product.id)}
+                aria-label={isCompared ? 'Remove from comparison' : 'Add to comparison'}
+                aria-pressed={isCompared}
+                title={isCompared ? 'Remove from comparison' : 'Compare item'}
+                className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
+                  isCompared
+                    ? 'border-secondary bg-secondary-container/70 text-on-secondary-container'
+                    : 'border-outline-variant/80 text-on-surface-variant hover:bg-surface-low hover:border-primary/50 hover:text-primary'
+                }`}
+              >
+                <Scale className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onToggleWishlist(product.id)}
+                aria-label={isWishlisted ? 'Remove from saved' : 'Save product'}
+                className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
+                  isWishlisted
+                    ? 'border-momo-airtel/40 bg-red-50 text-momo-airtel'
+                    : 'border-outline-variant/80 text-on-surface-variant hover:bg-surface-low'
+                }`}
+              >
+                <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-current' : ''}`} />
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between text-[11px] text-outline pt-1">
+              <span className="inline-flex items-center gap-1">
+                <Truck className="w-3.5 h-3.5" /> Lusaka same-day K35
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <ShieldCheck className="w-3.5 h-3.5" /> {product.warranty}
+              </span>
+            </div>
+          </div>
         </div>
 
-        {/* Right Purchase Module */}
-        <div className="p-6 sm:p-8 flex flex-col gap-5">
-          <div>
-            <div className="flex items-center gap-2 text-xs text-outline mb-1.5">
-              <span className="font-semibold text-on-surface-variant">
-                {product.brand}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span>{product.categoryLabel}</span>
-            </div>
-            <h2 className="font-display text-2xl font-bold text-on-background mb-2">
-              {product.name}
-            </h2>
-            <div className="flex items-center gap-2 text-xs text-on-surface-variant tabular-nums">
-              <span className="inline-flex items-center gap-1 font-semibold text-tertiary">
-                <Star className="w-3.5 h-3.5 fill-current" />
-                {product.rating.toFixed(1)}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span>{product.reviewCount} verified reviews</span>
-              <span aria-hidden="true">·</span>
-              <span className="text-secondary font-semibold">In Stock</span>
-            </div>
-          </div>
-
-          <div className="flex items-baseline gap-3 tabular-nums">
-            <span className="font-display text-3xl font-bold text-primary">
-              {formatZmw(unitPrice)}
-            </span>
-            {product.originalPrice && (
-              <span className="text-sm text-outline line-through">
-                {formatZmw(product.originalPrice + (selectedVariant.priceDelta ?? 0))}
-              </span>
-            )}
-          </div>
-
-          <p className="text-sm text-on-surface-variant leading-relaxed">
-            {product.description}
-          </p>
-
-          {/* Variants */}
-          <div>
-            <p className="text-xs font-semibold text-on-surface-variant mb-2">
-              Option
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {product.variants.map((v, idx) => (
-                <button
-                  key={v.label}
-                  type="button"
-                  onClick={() => setVariantIdx(idx)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                    idx === variantIdx
-                      ? 'border-primary bg-primary text-white'
-                      : 'border-outline-variant/80 text-on-surface hover:border-primary'
-                  }`}
-                >
-                  {v.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Key Highlights */}
-          <ul className="space-y-1.5 text-xs text-on-surface-variant border-t border-outline-variant/40 pt-4">
-            {product.highlights.map((h) => (
-              <li key={h} className="flex items-start gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-secondary shrink-0 mt-0.5" />
-                <span>{h}</span>
-              </li>
-            ))}
-          </ul>
-
-          {/* Quantity + Add to Cart */}
-          <div className="mt-auto pt-2 flex items-center gap-2.5">
-            <div className="inline-flex items-center border border-outline-variant/80 rounded-xl">
-              <button
-                type="button"
-                onClick={() => setQty((q) => Math.max(1, q - 1))}
-                aria-label="Decrease quantity"
-                className="w-10 h-11 flex items-center justify-center hover:bg-surface-low rounded-l-xl cursor-pointer"
-              >
-                <Minus className="w-4 h-4" />
-              </button>
-              <span className="w-8 text-center text-sm font-semibold tabular-nums">
-                {qty}
-              </span>
-              <button
-                type="button"
-                onClick={() => setQty((q) => q + 1)}
-                aria-label="Increase quantity"
-                className="w-10 h-11 flex items-center justify-center hover:bg-surface-low rounded-r-xl cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                onAddToCart(product, selectedVariant.label, qty, unitPrice);
-                onClose();
-              }}
-              className="flex-1 inline-flex items-center justify-center gap-2 h-11 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary-container transition-colors cursor-pointer"
-            >
-              <ShoppingCart className="w-4 h-4" />
-              <span>Add to Cart</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onToggleCompare(product.id)}
-              aria-label={isCompared ? 'Remove from comparison' : 'Add to comparison'}
-              aria-pressed={isCompared}
-              title={isCompared ? 'Remove from comparison' : 'Compare item'}
-              className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
-                isCompared
-                  ? 'border-secondary bg-secondary-container/70 text-on-secondary-container'
-                  : 'border-outline-variant/80 text-on-surface-variant hover:bg-surface-low hover:border-primary/50 hover:text-primary'
-              }`}
-            >
-              <Scale className="w-4 h-4" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onToggleWishlist(product.id)}
-              aria-label={isWishlisted ? 'Remove from saved' : 'Save product'}
-              className={`w-11 h-11 rounded-xl border flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
-                isWishlisted
-                  ? 'border-momo-airtel/40 bg-red-50 text-momo-airtel'
-                  : 'border-outline-variant/80 text-on-surface-variant hover:bg-surface-low'
-              }`}
-            >
-              <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-current' : ''}`} />
-            </button>
-          </div>
-
-          <div className="flex items-center justify-between text-[11px] text-outline pt-1">
-            <span className="inline-flex items-center gap-1">
-              <Truck className="w-3.5 h-3.5" /> Lusaka same-day K35
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5" /> {product.warranty}
-            </span>
-          </div>
+        {/* Customer Reviews & Rating Submission */}
+        <ProductReviewsPanel
+          product={product}
+          reviews={reviews}
+          defaultAuthorName={defaultAuthorName}
+          currentUserId={currentUserId}
+          isAdmin={isAdmin}
+          initialFormOpen={initialOpenReviews}
+          onReviewAdded={(review, savedToDatabase) =>
+            onReviewAdded?.(review, savedToDatabase)
+          }
+          onReviewDeleted={(reviewId) => onReviewDeleted?.(product.id, reviewId)}
+        />
         </div>
       </div>
     </div>

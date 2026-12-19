@@ -97,3 +97,16 @@ export interface CustomerProfile {
   avatarPath?: string | null;
 }
 
+export interface ProductReview {
+  id: string;
+  productId: string;
+  userId?: string | null;
+  authorName: string;
+  rating: number;
+  title?: string;
+  comment: string;
+  createdAt: string;
+  createdAtIso?: string;
+}
+
+

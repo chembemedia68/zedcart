@@ -244,3 +244,42 @@ CREATE POLICY "Users can delete own orders"
   ON public.orders FOR DELETE
   TO authenticated
   USING (auth.uid() = user_id);
+
+-- 7. Customer Product Reviews & Star Ratings
+CREATE TABLE IF NOT EXISTS public.product_reviews (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  product_id TEXT NOT NULL CHECK (char_length(trim(product_id)) BETWEEN 1 AND 120),
+  user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  author_name TEXT NOT NULL CHECK (char_length(trim(author_name)) BETWEEN 2 AND 80),
+  rating SMALLINT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  title TEXT NOT NULL DEFAULT '' CHECK (char_length(title) <= 100),
+  comment TEXT NOT NULL CHECK (char_length(trim(comment)) BETWEEN 5 AND 1000),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_product_reviews_product_created
+  ON public.product_reviews(product_id, created_at DESC);
+
+ALTER TABLE public.product_reviews ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Anyone can view product reviews" ON public.product_reviews;
+CREATE POLICY "Anyone can view product reviews"
+  ON public.product_reviews FOR SELECT
+  TO anon, authenticated
+  USING (TRUE);
+
+DROP POLICY IF EXISTS "Anyone can submit product reviews" ON public.product_reviews;
+CREATE POLICY "Anyone can submit product reviews"
+  ON public.product_reviews FOR INSERT
+  TO anon, authenticated
+  WITH CHECK (
+    rating BETWEEN 1 AND 5
+    AND (user_id IS NULL OR user_id = auth.uid())
+  );
+
+DROP POLICY IF EXISTS "Users can delete own product reviews" ON public.product_reviews;
+CREATE POLICY "Users can delete own product reviews"
+  ON public.product_reviews FOR DELETE
+  TO authenticated
+  USING (auth.uid() = user_id);
+
