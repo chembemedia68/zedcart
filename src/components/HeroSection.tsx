@@ -27,7 +27,7 @@ export function HeroSection({ onStartShopping, onViewDeals }: HeroSectionProps) 
           </h1>
 
           <p className="text-base sm:text-lg text-on-surface-variant leading-relaxed max-w-xl">
-            Shop phones, home essentials, fashion, and solar power. Pay effortlessly with MTN MoMo or Airtel Money — with swift delivery across Lusaka, the Copperbelt, and nationwide.
+            Shop phones, home essentials, fashion, and solar power. Pay effortlessly with MTN MoMo or Airtel Money with swift delivery across Lusaka, the Copperbelt, and nationwide
           </p>
 
           <div className="flex flex-wrap items-center gap-4 pt-1">
