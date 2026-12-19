@@ -1,6 +1,19 @@
 -- ZedCart Admin Setup Migration
 -- Run this SQL once in Supabase Dashboard -> SQL Editor
 
+-- 0. Helper trigger to keep updated_at current (safe if already created by schema.sql)
+CREATE OR REPLACE FUNCTION public.handle_updated_at()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path = ''
+AS $$
+BEGIN
+  NEW.updated_at = NOW();
+  RETURN NEW;
+END;
+$$;
+
 -- 1. Admin Users table (users cannot self-promote; only SQL Editor / service role can write)
 CREATE TABLE IF NOT EXISTS public.admin_users (
   user_id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
