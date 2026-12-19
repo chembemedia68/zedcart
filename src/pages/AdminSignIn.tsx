@@ -1,20 +1,34 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowLeft, Eye, EyeOff, Loader2, ShieldCheck } from 'lucide-react';
-import { checkIsAdmin } from '../lib/supabaseAdmin';
+import { checkAdminExists, checkIsAdmin, claimInitialAdmin } from '../lib/supabaseAdmin';
 import { supabase } from '../supabaseClient.js';
 
 interface AdminSignInProps {
+  initialEmail?: string;
+  successMessage?: string;
   onSuccess: () => void;
-  onNavigate: (path: '/' | '/login' | '/admin' | '/admin/login') => void;
+  onNavigate: (path: '/' | '/login' | '/admin' | '/admin/login' | '/admin/signup') => void;
 }
 
-export function AdminSignIn({ onSuccess, onNavigate }: AdminSignInProps) {
-  const [email, setEmail] = useState('');
+export function AdminSignIn({
+  initialEmail = '',
+  successMessage = '',
+  onSuccess,
+  onNavigate,
+}: AdminSignInProps) {
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
+  const [needsInitialSetup, setNeedsInitialSetup] = useState(false);
+
+  useEffect(() => {
+    if (initialEmail) {
+      setEmail(initialEmail);
+    }
+  }, [initialEmail]);
 
   // If already signed in as a verified admin, go straight to /admin
   useEffect(() => {
@@ -30,6 +44,9 @@ export function AdminSignIn({ onSuccess, onNavigate }: AdminSignInProps) {
           return;
         }
       }
+      const exists = await checkAdminExists();
+      if (!active) return;
+      setNeedsInitialSetup(exists === false);
       setCheckingSession(false);
     });
     return () => {
@@ -64,7 +81,14 @@ export function AdminSignIn({ onSuccess, onNavigate }: AdminSignInProps) {
         return;
       }
 
-      const allowed = await checkIsAdmin(data.session.user.id);
+      let allowed = await checkIsAdmin(data.session.user.id);
+      if (!allowed) {
+        const exists = await checkAdminExists();
+        if (exists === false) {
+          allowed = await claimInitialAdmin();
+        }
+      }
+
       if (!allowed) {
         await supabase.auth.signOut();
         setError(
@@ -121,6 +145,15 @@ export function AdminSignIn({ onSuccess, onNavigate }: AdminSignInProps) {
               Authorized staff only. Manage products, photos, prices, and customer orders.
             </p>
           </div>
+
+          {successMessage && (
+            <p
+              role="status"
+              className="mb-5 text-xs font-medium text-on-secondary-container bg-secondary-container/60 border border-secondary/25 rounded-xl px-3.5 py-2.5"
+            >
+              {successMessage}
+            </p>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             <div>
@@ -194,16 +227,30 @@ export function AdminSignIn({ onSuccess, onNavigate }: AdminSignInProps) {
             )}
           </form>
 
-          <p className="text-sm text-center text-on-surface-variant mt-6 pt-5 border-t border-outline-variant/40">
-            Shopping as a customer?{' '}
-            <button
-              type="button"
-              onClick={() => onNavigate('/login')}
-              className="font-semibold text-primary hover:underline cursor-pointer"
-            >
-              Customer sign in
-            </button>
-          </p>
+          <div className="text-sm text-center text-on-surface-variant mt-6 pt-5 border-t border-outline-variant/40 space-y-2">
+            {needsInitialSetup && (
+              <p>
+                First time here?{' '}
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/admin/signup')}
+                  className="font-semibold text-secondary hover:underline cursor-pointer"
+                >
+                  Create initial admin account
+                </button>
+              </p>
+            )}
+            <p>
+              Shopping as a customer?{' '}
+              <button
+                type="button"
+                onClick={() => onNavigate('/login')}
+                className="font-semibold text-primary hover:underline cursor-pointer"
+              >
+                Customer sign in
+              </button>
+            </p>
+          </div>
         </div>
       </div>
     </div>

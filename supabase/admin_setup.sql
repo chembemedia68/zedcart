@@ -40,7 +40,51 @@ AS $$
   );
 $$;
 
--- 3. Grant initial admin access to your account email (must already exist in Authentication -> Users)
+-- 2b. Safe check whether any admin exists yet (returns boolean only; no user data exposed)
+CREATE OR REPLACE FUNCTION public.admin_exists()
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT EXISTS (SELECT 1 FROM public.admin_users);
+$$;
+
+REVOKE ALL ON FUNCTION public.admin_exists() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.admin_exists() TO anon, authenticated;
+
+-- 2c. One-time initial admin claim (permanently locks itself once the first admin exists)
+CREATE OR REPLACE FUNCTION public.claim_initial_admin()
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RETURN FALSE;
+  END IF;
+
+  -- Serialize concurrent calls so only one user can ever claim the initial admin slot
+  LOCK TABLE public.admin_users IN EXCLUSIVE MODE;
+
+  IF EXISTS (SELECT 1 FROM public.admin_users) THEN
+    RETURN FALSE;
+  END IF;
+
+  INSERT INTO public.admin_users (user_id)
+  VALUES (auth.uid())
+  ON CONFLICT (user_id) DO NOTHING;
+
+  RETURN TRUE;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.claim_initial_admin() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.claim_initial_admin() TO authenticated;
+
+-- 3. Grant initial admin access to your account email (if it already exists in Authentication -> Users)
 INSERT INTO public.admin_users (user_id)
 SELECT id FROM auth.users WHERE LOWER(email) = 'chembemulila89@gmail.com'
 ON CONFLICT (user_id) DO NOTHING;

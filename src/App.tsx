@@ -35,6 +35,7 @@ import {
 } from './lib/supabaseData';
 import { Admin } from './pages/Admin';
 import { AdminSignIn } from './pages/AdminSignIn';
+import { AdminSignUp } from './pages/AdminSignUp';
 import { Profile } from './pages/Profile';
 import { SignIn } from './pages/SignIn';
 import { SignUp } from './pages/SignUp';
@@ -49,13 +50,14 @@ import type {
   ShippingZoneId,
 } from './types/marketplace';
 
-type AppRoute = '/' | '/login' | '/signup' | '/profile' | '/admin' | '/admin/login';
+type AppRoute = '/' | '/login' | '/signup' | '/profile' | '/admin' | '/admin/login' | '/admin/signup';
 
 function getInitialRoute(): AppRoute {
   const path = window.location.pathname;
   if (path === '/login' || path === '/signin') return '/login';
   if (path === '/signup') return '/signup';
   if (path === '/profile') return '/profile';
+  if (path === '/admin/signup') return '/admin/signup';
   if (path === '/admin/login' || path === '/admin/signin') return '/admin/login';
   if (path === '/admin') return '/admin';
   return '/';
@@ -120,6 +122,8 @@ export default function App() {
   const [dbProducts, setDbProducts] = useState<Product[]>([]);
   const [signupPrefillEmail, setSignupPrefillEmail] = useState('');
   const [signupSuccessMessage, setSignupSuccessMessage] = useState('');
+  const [adminPrefillEmail, setAdminPrefillEmail] = useState('');
+  const [adminSuccessMessage, setAdminSuccessMessage] = useState('');
   const [customerProfile, setCustomerProfile] = useState<CustomerProfile>(DEFAULT_PROFILE);
   const [selectedCategory, setSelectedCategory] = useState<CategoryId>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -561,10 +565,26 @@ export default function App() {
       setSignupPrefillEmail('');
       setSignupSuccessMessage('');
     }
+    if (path !== '/admin/login') {
+      setAdminPrefillEmail('');
+      setAdminSuccessMessage('');
+    }
     if (window.location.pathname !== path) {
       window.history.pushState({}, '', path);
     }
     setRoute(path);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const handleAdminSignUpComplete = (email: string) => {
+    setAdminPrefillEmail(email);
+    setAdminSuccessMessage(
+      'Your admin account has been created. Please verify your email, then sign in here to complete initial admin setup.'
+    );
+    if (window.location.pathname !== '/admin/login') {
+      window.history.pushState({}, '', '/admin/login');
+    }
+    setRoute('/admin/login');
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
@@ -674,10 +694,27 @@ export default function App() {
     );
   }
 
+  if (route === '/admin/signup') {
+    return (
+      <AdminSignUp
+        onSuccess={() => {
+          setIsAdmin(true);
+          navigate('/admin');
+        }}
+        onSignUpComplete={handleAdminSignUpComplete}
+        onNavigate={navigate}
+      />
+    );
+  }
+
   if (route === '/admin/login') {
     return (
       <AdminSignIn
+        initialEmail={adminPrefillEmail}
+        successMessage={adminSuccessMessage}
         onSuccess={() => {
+          setAdminPrefillEmail('');
+          setAdminSuccessMessage('');
           setIsAdmin(true);
           navigate('/admin');
         }}

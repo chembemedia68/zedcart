@@ -71,6 +71,26 @@ export async function checkIsAdmin(userId: string): Promise<boolean> {
   return Boolean(data?.user_id);
 }
 
+/**
+ * Returns true if at least one admin exists in public.admin_users,
+ * false if setup is still unclaimed, or null if the SQL migration has not been run yet.
+ */
+export async function checkAdminExists(): Promise<boolean | null> {
+  const { data, error } = await supabase.rpc('admin_exists');
+  if (error) return null;
+  return Boolean(data);
+}
+
+/**
+ * One-time RPC: grants admin privileges to the currently signed-in user
+ * ONLY when public.admin_users is completely empty.
+ */
+export async function claimInitialAdmin(): Promise<boolean> {
+  const { data, error } = await supabase.rpc('claim_initial_admin');
+  if (error) throw error;
+  return Boolean(data);
+}
+
 // ---------- PRODUCTS ----------
 
 interface DbProductRow {
