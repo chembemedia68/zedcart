@@ -4,12 +4,14 @@ import { Menu, ShoppingBag, X } from 'lucide-react';
 interface HeaderProps {
   cartCount: number;
   userEmail: string | null;
+  isAdmin?: boolean;
   onOpenCart: () => void;
   onOpenTrackOrder: () => void;
   onOpenSell: () => void;
   onOpenHelp: () => void;
   onOpenAuth: () => void;
   onOpenProfile: () => void;
+  onOpenAdmin?: () => void;
   onSignOut: () => void;
   onJumpToCategories: () => void;
   onJumpToDeals: () => void;
@@ -18,12 +20,14 @@ interface HeaderProps {
 export function Header({
   cartCount,
   userEmail,
+  isAdmin = false,
   onOpenCart,
   onOpenTrackOrder,
   onOpenSell,
   onOpenHelp,
   onOpenAuth,
   onOpenProfile,
+  onOpenAdmin,
   onSignOut,
   onJumpToCategories,
   onJumpToDeals,
@@ -103,14 +107,25 @@ export function Header({
             Help
           </button>
           {userEmail ? (
-            <button
-              type="button"
-              onClick={onOpenProfile}
-              title={`View profile (${userEmail})`}
-              className={`${navItemClass} text-primary font-semibold`}
-            >
-              Profile
-            </button>
+            <>
+              {isAdmin && onOpenAdmin && (
+                <button
+                  type="button"
+                  onClick={onOpenAdmin}
+                  className={`${navItemClass} text-secondary font-semibold`}
+                >
+                  Admin
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onOpenProfile}
+                title={`View profile (${userEmail})`}
+                className={`${navItemClass} text-primary font-semibold`}
+              >
+                Profile
+              </button>
+            </>
           ) : (
             <button
               type="button"
@@ -192,6 +207,15 @@ export function Header({
           </button>
           {userEmail ? (
             <>
+              {isAdmin && onOpenAdmin && (
+                <button
+                  type="button"
+                  onClick={() => handleMobileAction(onOpenAdmin)}
+                  className="text-left px-3 py-2.5 rounded-lg text-sm font-semibold text-secondary hover:bg-surface-low"
+                >
+                  Admin Console
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => handleMobileAction(onOpenProfile)}

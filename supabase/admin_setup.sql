@@ -1,0 +1,133 @@
+-- ZedCart Admin Setup Migration
+-- Run this SQL once in Supabase Dashboard -> SQL Editor
+
+-- 1. Admin Users table (users cannot self-promote; only SQL Editor / service role can write)
+CREATE TABLE IF NOT EXISTS public.admin_users (
+  user_id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE public.admin_users ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Users can check own admin status" ON public.admin_users;
+CREATE POLICY "Users can check own admin status"
+  ON public.admin_users FOR SELECT TO authenticated
+  USING (auth.uid() = user_id);
+
+-- 2. Helper function to verify admin role inside RLS policies
+CREATE OR REPLACE FUNCTION public.is_admin()
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.admin_users WHERE user_id = auth.uid()
+  );
+$$;
+
+-- 3. Grant initial admin access to your account email (must already exist in Authentication -> Users)
+INSERT INTO public.admin_users (user_id)
+SELECT id FROM auth.users WHERE LOWER(email) = 'chembemulila89@gmail.com'
+ON CONFLICT (user_id) DO NOTHING;
+
+-- 4. Store Products table (readable by all shoppers, writable only by admins)
+CREATE TABLE IF NOT EXISTS public.products (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  slug TEXT NOT NULL UNIQUE CHECK (char_length(slug) BETWEEN 1 AND 120),
+  brand TEXT NOT NULL CHECK (char_length(brand) BETWEEN 1 AND 80),
+  name TEXT NOT NULL CHECK (char_length(name) BETWEEN 1 AND 140),
+  category TEXT NOT NULL CHECK (category IN ('phones', 'home', 'fashion', 'solar')),
+  category_label TEXT NOT NULL CHECK (char_length(category_label) BETWEEN 1 AND 80),
+  price NUMERIC(12, 2) NOT NULL CHECK (price >= 0),
+  original_price NUMERIC(12, 2) CHECK (original_price IS NULL OR original_price >= 0),
+  badge_text TEXT CHECK (badge_text IS NULL OR char_length(badge_text) <= 40),
+  is_hot_deal BOOLEAN NOT NULL DEFAULT FALSE,
+  rating NUMERIC(2, 1) NOT NULL DEFAULT 5.0 CHECK (rating BETWEEN 0 AND 5),
+  review_count INTEGER NOT NULL DEFAULT 0 CHECK (review_count >= 0),
+  in_stock BOOLEAN NOT NULL DEFAULT TRUE,
+  warranty TEXT NOT NULL DEFAULT '12-Month Local Warranty' CHECK (char_length(warranty) <= 120),
+  description TEXT NOT NULL DEFAULT '' CHECK (char_length(description) <= 2000),
+  highlights JSONB NOT NULL DEFAULT '[]'::jsonb,
+  specs JSONB NOT NULL DEFAULT '{}'::jsonb,
+  variants JSONB NOT NULL DEFAULT '[{"label":"Standard"}]'::jsonb,
+  image_path TEXT CHECK (image_path IS NULL OR char_length(image_path) <= 400),
+  image_bucket TEXT CHECK (image_bucket IS NULL OR image_bucket IN ('product-images', 'app-files')),
+  created_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_products_category ON public.products(category);
+
+DROP TRIGGER IF EXISTS set_products_updated_at ON public.products;
+CREATE TRIGGER set_products_updated_at
+  BEFORE UPDATE ON public.products
+  FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
+
+ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Anyone can view products" ON public.products;
+CREATE POLICY "Anyone can view products"
+  ON public.products FOR SELECT TO anon, authenticated
+  USING (TRUE);
+
+DROP POLICY IF EXISTS "Admins can insert products" ON public.products;
+CREATE POLICY "Admins can insert products"
+  ON public.products FOR INSERT TO authenticated
+  WITH CHECK (public.is_admin());
+
+DROP POLICY IF EXISTS "Admins can update products" ON public.products;
+CREATE POLICY "Admins can update products"
+  ON public.products FOR UPDATE TO authenticated
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
+
+DROP POLICY IF EXISTS "Admins can delete products" ON public.products;
+CREATE POLICY "Admins can delete products"
+  ON public.products FOR DELETE TO authenticated
+  USING (public.is_admin());
+
+-- 5. Allow admins to view, update, and delete all customer orders
+DROP POLICY IF EXISTS "Admins can view all orders" ON public.orders;
+CREATE POLICY "Admins can view all orders"
+  ON public.orders FOR SELECT TO authenticated
+  USING (public.is_admin());
+
+DROP POLICY IF EXISTS "Admins can update all orders" ON public.orders;
+CREATE POLICY "Admins can update all orders"
+  ON public.orders FOR UPDATE TO authenticated
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
+
+DROP POLICY IF EXISTS "Admins can delete all orders" ON public.orders;
+CREATE POLICY "Admins can delete all orders"
+  ON public.orders FOR DELETE TO authenticated
+  USING (public.is_admin());
+
+-- 6. Public product-images storage bucket (viewable by all shoppers, writable only by admins)
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('product-images', 'product-images', TRUE)
+ON CONFLICT (id) DO NOTHING;
+
+DROP POLICY IF EXISTS "Public can view product images" ON storage.objects;
+CREATE POLICY "Public can view product images"
+  ON storage.objects FOR SELECT TO anon, authenticated
+  USING (bucket_id = 'product-images');
+
+DROP POLICY IF EXISTS "Admins can upload product images" ON storage.objects;
+CREATE POLICY "Admins can upload product images"
+  ON storage.objects FOR INSERT TO authenticated
+  WITH CHECK (bucket_id = 'product-images' AND public.is_admin());
+
+DROP POLICY IF EXISTS "Admins can update product images" ON storage.objects;
+CREATE POLICY "Admins can update product images"
+  ON storage.objects FOR UPDATE TO authenticated
+  USING (bucket_id = 'product-images' AND public.is_admin())
+  WITH CHECK (bucket_id = 'product-images' AND public.is_admin());
+
+DROP POLICY IF EXISTS "Admins can delete product images" ON storage.objects;
+CREATE POLICY "Admins can delete product images"
+  ON storage.objects FOR DELETE TO authenticated
+  USING (bucket_id = 'product-images' AND public.is_admin());

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CatalogSection } from './components/CatalogSection';
 import { CategoryBento } from './components/CategoryBento';
 import { CartDrawer } from './components/CartDrawer';
@@ -15,6 +15,7 @@ import {
 import { ReviewsAndFooter } from './components/ReviewsAndFooter';
 import { TrustAndMomoSection } from './components/TrustAndMomoSection';
 import { PRODUCTS, SAMPLE_ORDERS } from './data/catalog';
+import { checkIsAdmin, loadDbProducts } from './lib/supabaseAdmin';
 import {
   addCompareItem,
   addWishlistItem,
@@ -32,6 +33,7 @@ import {
   saveCartItem,
   updateCartItemQuantity,
 } from './lib/supabaseData';
+import { Admin } from './pages/Admin';
 import { Profile } from './pages/Profile';
 import { SignIn } from './pages/SignIn';
 import { SignUp } from './pages/SignUp';
@@ -46,13 +48,14 @@ import type {
   ShippingZoneId,
 } from './types/marketplace';
 
-type AppRoute = '/' | '/login' | '/signup' | '/profile';
+type AppRoute = '/' | '/login' | '/signup' | '/profile' | '/admin';
 
 function getInitialRoute(): AppRoute {
   const path = window.location.pathname;
   if (path === '/login' || path === '/signin') return '/login';
   if (path === '/signup') return '/signup';
   if (path === '/profile') return '/profile';
+  if (path === '/admin') return '/admin';
   return '/';
 }
 
@@ -111,6 +114,8 @@ function readJson<T>(key: string, fallback: T): T {
 export default function App() {
   const [route, setRoute] = useState<AppRoute>(getInitialRoute);
   const [authUser, setAuthUser] = useState<AuthUserSummary | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [dbProducts, setDbProducts] = useState<Product[]>([]);
   const [signupPrefillEmail, setSignupPrefillEmail] = useState('');
   const [signupSuccessMessage, setSignupSuccessMessage] = useState('');
   const [customerProfile, setCustomerProfile] = useState<CustomerProfile>(DEFAULT_PROFILE);
@@ -275,11 +280,31 @@ export default function App() {
         setCustomerProfile(initialProfile);
         setSelectedZone(initialProfile.zone);
         void loadUserData(sessionUser.id, sessionUser.user_metadata);
+        void checkIsAdmin(sessionUser.id).then((allowed) => {
+          if (active && authUserIdRef.current === sessionUser.id) {
+            setIsAdmin(allowed);
+          }
+        });
+        void loadDbProducts(sessionUser.id)
+          .then((list) => {
+            if (active) setDbProducts(list);
+          })
+          .catch(() => {
+            // Products table may not be created yet
+          });
       } else {
         const wasSignedIn = authUserIdRef.current !== null;
         authUserIdRef.current = null;
         setAuthUser(null);
+        setIsAdmin(false);
         setCustomerProfile(DEFAULT_PROFILE);
+        void loadDbProducts(null)
+          .then((list) => {
+            if (active) setDbProducts(list);
+          })
+          .catch(() => {
+            // Products table may not be created yet
+          });
         if (wasSignedIn) {
           setCart(readJson<CartItem[]>(STORAGE_CART_KEY, []));
           setWishlistIds(readJson<string[]>(STORAGE_WISHLIST_KEY, []));
@@ -307,7 +332,7 @@ export default function App() {
 
   // Protect private /profile route via getSession()
   useEffect(() => {
-    if (route !== '/profile') return;
+    if (route !== '/profile' && route !== '/admin') return;
     let active = true;
     supabase.auth.getSession().then(({ data }) => {
       if (active && !data.session) {
@@ -568,12 +593,17 @@ export default function App() {
     showToast('Signed out');
   };
 
+  const storeProducts = useMemo(
+    () => [...dbProducts, ...PRODUCTS],
+    [dbProducts]
+  );
+
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const comparedProducts = compareIds
-    .map((id) => PRODUCTS.find((p) => p.id === id))
+    .map((id) => storeProducts.find((p) => p.id === id))
     .filter((p): p is Product => Boolean(p));
   const wishlistProducts = wishlistIds
-    .map((id) => PRODUCTS.find((p) => p.id === id))
+    .map((id) => storeProducts.find((p) => p.id === id))
     .filter((p): p is Product => Boolean(p));
 
   const handleProfileSaved = (nextProfile: CustomerProfile) => {
@@ -641,17 +671,33 @@ export default function App() {
     );
   }
 
+  if (route === '/admin') {
+    return (
+      <Admin
+        catalogProducts={PRODUCTS}
+        onProductsChanged={setDbProducts}
+        onNavigate={navigate}
+        onSignOut={async () => {
+          await handleSignOut();
+          navigate('/');
+        }}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-surface text-on-surface">
       <Header
         cartCount={cartCount}
         userEmail={authUser?.email ?? null}
+        isAdmin={isAdmin}
         onOpenCart={() => setCartOpen(true)}
         onOpenTrackOrder={() => handleOpenTrack(orders[0]?.id ?? 'ZED-1042')}
         onOpenSell={() => setSellOpen(true)}
         onOpenHelp={() => setHelpOpen(true)}
         onOpenAuth={() => navigate('/login')}
         onOpenProfile={() => navigate('/profile')}
+        onOpenAdmin={() => navigate('/admin')}
         onSignOut={handleSignOut}
         onJumpToCategories={() => scrollToElement('categories')}
         onJumpToDeals={() => scrollToElement('deals')}
@@ -666,7 +712,7 @@ export default function App() {
         <CategoryBento onSelectCategory={handleSelectCategory} />
 
         <CatalogSection
-          products={PRODUCTS}
+          products={storeProducts}
           selectedCategory={selectedCategory}
           searchQuery={searchQuery}
           wishlistIds={wishlistIds}
@@ -707,7 +753,7 @@ export default function App() {
       <CartDrawer
         isOpen={cartOpen}
         items={cart}
-        products={PRODUCTS}
+        products={storeProducts}
         selectedZone={selectedZone}
         promoCode={promoCode}
         customerProfile={authUser ? customerProfile : undefined}
@@ -751,7 +797,7 @@ export default function App() {
       <CompareModal
         isOpen={compareOpen}
         selectedProducts={comparedProducts}
-        allProducts={PRODUCTS}
+        allProducts={storeProducts}
         recentlyAddedId={recentlyAddedId}
         onClose={() => setCompareOpen(false)}
         onRemove={(id) => handleToggleCompare(id)}

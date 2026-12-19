@@ -33,8 +33,12 @@ export interface Product {
   specs: Record<string, string>;
   variants: ProductVariant[];
   imageUrl?: string;
+  imagePath?: string | null;
+  imageBucket?: 'product-images' | 'app-files' | null;
   artworkId?: 'laptop-stand' | 'kettle' | 'inverter';
   imagePosition?: string;
+  isCustom?: boolean;
+  slug?: string;
 }
 
 export interface CartItem {
@@ -55,6 +59,7 @@ export interface ShippingZone {
 
 export interface OrderRecord {
   id: string;
+  userId?: string;
   createdAt: string;
   statusStep: number; // 0: Confirmed, 1: Packed, 2: Out for Delivery, 3: Delivered
   statusLabel: string;
