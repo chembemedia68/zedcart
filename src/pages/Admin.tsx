@@ -43,7 +43,7 @@ import type { CategoryId, OrderRecord, Product } from '../types/marketplace';
 interface AdminPageProps {
   catalogProducts: Product[];
   onProductsChanged: (dbProducts: Product[]) => void;
-  onNavigate: (path: '/' | '/login' | '/signup' | '/profile' | '/admin') => void;
+  onNavigate: (path: '/' | '/login' | '/signup' | '/profile' | '/admin' | '/admin/login') => void;
   onSignOut: () => void;
 }
 
@@ -181,7 +181,7 @@ export function Admin({
       if (!active) return;
       const user = data.session?.user;
       if (!user) {
-        onNavigate('/login');
+        onNavigate('/admin/login');
         return;
       }
 

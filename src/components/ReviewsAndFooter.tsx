@@ -6,6 +6,7 @@ interface ReviewsAndFooterProps {
   onOpenTrackOrder: () => void;
   onOpenSell: () => void;
   onOpenHelp: () => void;
+  onOpenAdminLogin?: () => void;
   onJumpToShipping: () => void;
   onApplyPromoCode: (code: string) => void;
 }
@@ -14,6 +15,7 @@ export function ReviewsAndFooter({
   onOpenTrackOrder,
   onOpenSell,
   onOpenHelp,
+  onOpenAdminLogin,
   onJumpToShipping,
   onApplyPromoCode,
 }: ReviewsAndFooterProps) {
@@ -146,6 +148,17 @@ export function ReviewsAndFooter({
                   Sell on ZedCart
                 </button>
               </li>
+              {onOpenAdminLogin && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={onOpenAdminLogin}
+                    className="hover:text-primary transition-colors cursor-pointer"
+                  >
+                    Admin Sign In
+                  </button>
+                </li>
+              )}
             </ul>
           </div>
 

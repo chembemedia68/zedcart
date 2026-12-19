@@ -34,6 +34,7 @@ import {
   updateCartItemQuantity,
 } from './lib/supabaseData';
 import { Admin } from './pages/Admin';
+import { AdminSignIn } from './pages/AdminSignIn';
 import { Profile } from './pages/Profile';
 import { SignIn } from './pages/SignIn';
 import { SignUp } from './pages/SignUp';
@@ -48,13 +49,14 @@ import type {
   ShippingZoneId,
 } from './types/marketplace';
 
-type AppRoute = '/' | '/login' | '/signup' | '/profile' | '/admin';
+type AppRoute = '/' | '/login' | '/signup' | '/profile' | '/admin' | '/admin/login';
 
 function getInitialRoute(): AppRoute {
   const path = window.location.pathname;
   if (path === '/login' || path === '/signin') return '/login';
   if (path === '/signup') return '/signup';
   if (path === '/profile') return '/profile';
+  if (path === '/admin/login' || path === '/admin/signin') return '/admin/login';
   if (path === '/admin') return '/admin';
   return '/';
 }
@@ -330,16 +332,17 @@ export default function App() {
     };
   }, []);
 
-  // Protect private /profile route via getSession()
+  // Protect private /profile and /admin routes via getSession()
   useEffect(() => {
     if (route !== '/profile' && route !== '/admin') return;
     let active = true;
+    const redirectTarget: AppRoute = route === '/admin' ? '/admin/login' : '/login';
     supabase.auth.getSession().then(({ data }) => {
       if (active && !data.session) {
-        if (window.location.pathname !== '/login') {
-          window.history.replaceState({}, '', '/login');
+        if (window.location.pathname !== redirectTarget) {
+          window.history.replaceState({}, '', redirectTarget);
         }
-        setRoute('/login');
+        setRoute(redirectTarget);
       }
     });
     return () => {
@@ -671,6 +674,18 @@ export default function App() {
     );
   }
 
+  if (route === '/admin/login') {
+    return (
+      <AdminSignIn
+        onSuccess={() => {
+          setIsAdmin(true);
+          navigate('/admin');
+        }}
+        onNavigate={navigate}
+      />
+    );
+  }
+
   if (route === '/admin') {
     return (
       <Admin
@@ -679,7 +694,7 @@ export default function App() {
         onNavigate={navigate}
         onSignOut={async () => {
           await handleSignOut();
-          navigate('/');
+          navigate('/admin/login');
         }}
       />
     );
@@ -741,6 +756,7 @@ export default function App() {
           onOpenTrackOrder={() => handleOpenTrack(orders[0]?.id ?? 'ZED-1042')}
           onOpenSell={() => setSellOpen(true)}
           onOpenHelp={() => setHelpOpen(true)}
+          onOpenAdminLogin={() => navigate('/admin/login')}
           onJumpToShipping={() => scrollToElement('shipping')}
           onApplyPromoCode={(code) => {
             setPromoCode(code);
