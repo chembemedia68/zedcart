@@ -1,5 +1,6 @@
 import { CATEGORIES, HELP_FAQS } from '../data/catalog';
 import { supabase } from '../supabaseClient.js';
+import { resolveProductImageUrl, type ProductImageBucket } from './supabaseStorage';
 import type { CategoryId } from '../types/marketplace';
 
 export interface CategoryTileSetting {
@@ -7,6 +8,8 @@ export interface CategoryTileSetting {
   title: string;
   subtitle: string;
   image: string;
+  imagePath?: string | null;
+  imageBucket?: ProductImageBucket | null;
 }
 
 export interface FaqSetting {
@@ -137,11 +140,24 @@ function mergeSettings(raw: unknown): StorefrontSettings {
   const mergedItems: CategoryTileSetting[] = d.categories.items.map((defItem) => {
     const match = rawCatItems.find((item) => item && item.id === defItem.id);
     if (!match) return defItem;
+    const rawPath =
+      typeof match.imagePath === 'string' &&
+      match.imagePath.trim() &&
+      !match.imagePath.includes('..') &&
+      !match.imagePath.includes('\\')
+        ? match.imagePath.trim()
+        : null;
+    const rawBucket: ProductImageBucket | null =
+      rawPath && (match.imageBucket === 'product-images' || match.imageBucket === 'app-files')
+        ? match.imageBucket
+        : null;
     return {
       id: defItem.id,
       title: typeof match.title === 'string' && match.title.trim() ? match.title : defItem.title,
       subtitle: typeof match.subtitle === 'string' ? match.subtitle : defItem.subtitle,
       image: typeof match.image === 'string' ? safeImageUrl(match.image, defItem.image) : defItem.image,
+      imagePath: rawBucket ? rawPath : null,
+      imageBucket: rawBucket,
     };
   });
 
@@ -255,7 +271,41 @@ function mergeSettings(raw: unknown): StorefrontSettings {
   };
 }
 
-export async function loadStorefrontSettings(): Promise<StorefrontSettings> {
+async function resolveCategoryImages(
+  settings: StorefrontSettings,
+  viewerUserId?: string | null
+): Promise<StorefrontSettings> {
+  const resolvedItems = await Promise.all(
+    settings.categories.items.map(async (item, idx) => {
+      if (!item.imagePath || !item.imageBucket) return item;
+      const resolvedUrl = await resolveProductImageUrl(
+        item.imagePath,
+        item.imageBucket,
+        viewerUserId
+      );
+      if (resolvedUrl) {
+        return { ...item, image: resolvedUrl };
+      }
+      if (item.imageBucket === 'app-files') {
+        const fallback = DEFAULT_STOREFRONT_SETTINGS.categories.items[idx]?.image ?? item.image;
+        return { ...item, image: fallback };
+      }
+      return item;
+    })
+  );
+
+  return {
+    ...settings,
+    categories: {
+      ...settings.categories,
+      items: resolvedItems,
+    },
+  };
+}
+
+export async function loadStorefrontSettings(
+  viewerUserId?: string | null
+): Promise<StorefrontSettings> {
   const { data, error } = await supabase
     .from('site_settings')
     .select('value')
@@ -266,7 +316,7 @@ export async function loadStorefrontSettings(): Promise<StorefrontSettings> {
     return DEFAULT_STOREFRONT_SETTINGS;
   }
 
-  return mergeSettings(data.value);
+  return resolveCategoryImages(mergeSettings(data.value), viewerUserId);
 }
 
 export async function saveStorefrontSettings(

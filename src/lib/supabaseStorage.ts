@@ -147,19 +147,16 @@ export interface UploadedProductImage {
   url: string;
 }
 
-/**
- * Validates and uploads a product photo.
- * Tries the public "product-images" bucket first so all shoppers can view the photo.
- * Falls back automatically to the private "app-files" bucket if "product-images" is not created yet.
- */
-export async function uploadProductImage(
+async function uploadPublicOrPrivateImage(
   file: File,
   userId: string,
-  productSlug: string
+  featureFolder: string,
+  itemSlug: string,
+  label: string
 ): Promise<UploadedProductImage> {
   const cleanUserId = userId.trim();
   if (!cleanUserId || cleanUserId.includes('/') || cleanUserId.includes('..')) {
-    throw new Error('Valid authenticated admin ID is required to upload product images.');
+    throw new Error(`Valid authenticated admin ID is required to upload ${label}.`);
   }
 
   const extension = IMAGE_MIME_TO_EXT[file.type];
@@ -168,11 +165,12 @@ export async function uploadProductImage(
   }
 
   if (file.size <= 0 || file.size > MAX_FILE_SIZE_BYTES) {
-    throw new Error('Product image must be between 1 byte and 5 MB.');
+    throw new Error('Image must be between 1 byte and 5 MB.');
   }
 
-  const safeSlug = sanitizeSegment(productSlug, 'product');
-  const filePath = `${cleanUserId}/products/${safeSlug}/${crypto.randomUUID()}.${extension}`;
+  const safeFeature = sanitizeSegment(featureFolder, 'uploads');
+  const safeSlug = sanitizeSegment(itemSlug, 'item');
+  const filePath = `${cleanUserId}/${safeFeature}/${safeSlug}/${crypto.randomUUID()}.${extension}`;
 
   const publicUpload = await supabase.storage
     .from(PRODUCT_IMAGES_BUCKET)
@@ -212,6 +210,32 @@ export async function uploadProductImage(
     bucket: STORAGE_BUCKET,
     url: signedUrl,
   };
+}
+
+/**
+ * Validates and uploads a product photo.
+ * Tries the public "product-images" bucket first so all shoppers can view the photo.
+ * Falls back automatically to the private "app-files" bucket if "product-images" is not created yet.
+ */
+export async function uploadProductImage(
+  file: File,
+  userId: string,
+  productSlug: string
+): Promise<UploadedProductImage> {
+  return uploadPublicOrPrivateImage(file, userId, 'products', productSlug, 'product images');
+}
+
+/**
+ * Validates and uploads a category tile picture.
+ * Tries the public "product-images" bucket first so all shoppers can view it.
+ * Falls back automatically to the private "app-files" bucket if "product-images" is not created yet.
+ */
+export async function uploadCategoryImage(
+  file: File,
+  userId: string,
+  categoryId: string
+): Promise<UploadedProductImage> {
+  return uploadPublicOrPrivateImage(file, userId, 'categories', categoryId, 'category images');
 }
 
 /**

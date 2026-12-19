@@ -1,6 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   HelpCircle,
+  ImagePlus,
   LayoutGrid,
   Loader2,
   MapPin,
@@ -16,6 +17,12 @@ import {
   saveStorefrontSettings,
   type StorefrontSettings,
 } from '../lib/storefrontSettings';
+import {
+  PROFILE_AVATAR_ACCEPT,
+  deleteProductImage,
+  uploadCategoryImage,
+  type ProductImageBucket,
+} from '../lib/supabaseStorage';
 
 export type StorefrontSectionKey =
   | 'categories'
@@ -41,8 +48,12 @@ interface AdminStorefrontEditorProps {
   userId: string;
   settings: StorefrontSettings;
   onSettingsSaved: (next: StorefrontSettings) => void;
-  onSelectSection: (section: StorefrontSectionKey) => void;
   onNotice: (message: string) => void;
+}
+
+interface StorageRef {
+  path: string;
+  bucket: ProductImageBucket;
 }
 
 export function AdminStorefrontEditor({
@@ -50,18 +61,114 @@ export function AdminStorefrontEditor({
   userId,
   settings,
   onSettingsSaved,
-  onSelectSection,
   onNotice,
 }: AdminStorefrontEditorProps) {
   const [draft, setDraft] = useState<StorefrontSettings>(settings);
   const [sellCatsText, setSellCatsText] = useState(settings.sell.categories.join('\n'));
   const [saving, setSaving] = useState(false);
+  const [uploadingCatId, setUploadingCatId] = useState<string | null>(null);
   const [error, setError] = useState('');
+  const pendingUploadsRef = useRef<StorageRef[]>([]);
+  const fileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
   useEffect(() => {
     setDraft(settings);
     setSellCatsText(settings.sell.categories.join('\n'));
   }, [settings]);
+
+  const removeUnsavedUpload = (path?: string | null, bucket?: ProductImageBucket | null) => {
+    if (!path || !bucket) return;
+    const isPending = pendingUploadsRef.current.some(
+      (ref) => ref.path === path && ref.bucket === bucket
+    );
+    if (!isPending) return;
+    pendingUploadsRef.current = pendingUploadsRef.current.filter(
+      (ref) => !(ref.path === path && ref.bucket === bucket)
+    );
+    void deleteProductImage(path, bucket, userId).catch(() => {});
+  };
+
+  const handleCategoryImageSelect = async (
+    idx: number,
+    e: ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    const tile = draft.categories.items[idx];
+    if (!file || !tile) return;
+
+    setError('');
+    setUploadingCatId(tile.id);
+    const prevPath = tile.imagePath ?? null;
+    const prevBucket = tile.imageBucket ?? null;
+
+    try {
+      const uploaded = await uploadCategoryImage(file, userId, tile.id);
+      pendingUploadsRef.current.push({
+        path: uploaded.path,
+        bucket: uploaded.bucket,
+      });
+
+      setDraft((c) => ({
+        ...c,
+        categories: {
+          ...c.categories,
+          items: c.categories.items.map((item, i) =>
+            i === idx
+              ? {
+                  ...item,
+                  image: uploaded.url,
+                  imagePath: uploaded.path,
+                  imageBucket: uploaded.bucket,
+                }
+              : item
+          ),
+        },
+      }));
+
+      // Only delete previous image immediately if it was an unsaved upload
+      if (prevPath !== uploaded.path) {
+        removeUnsavedUpload(prevPath, prevBucket);
+      }
+
+      onNotice(
+        uploaded.bucket === 'product-images'
+          ? `Uploaded picture for ${tile.title}. Click Save Changes to publish.`
+          : `Uploaded ${tile.title} picture to private app-files bucket. Click Save Changes to publish.`
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Unable to upload category picture.'
+      );
+    } finally {
+      setUploadingCatId(null);
+    }
+  };
+
+  const handleRemoveCategoryImage = (idx: number) => {
+    const tile = draft.categories.items[idx];
+    const defaultItem = DEFAULT_STOREFRONT_SETTINGS.categories.items[idx];
+    if (!tile || !defaultItem) return;
+
+    removeUnsavedUpload(tile.imagePath, tile.imageBucket);
+
+    setDraft((c) => ({
+      ...c,
+      categories: {
+        ...c.categories,
+        items: c.categories.items.map((item, i) =>
+          i === idx
+            ? {
+                ...item,
+                image: defaultItem.image,
+                imagePath: null,
+                imageBucket: null,
+              }
+            : item
+        ),
+      },
+    }));
+  };
 
   const handleSave = async (e: FormEvent) => {
     e.preventDefault();
@@ -96,6 +203,25 @@ export function AdminStorefrontEditor({
     setSaving(true);
     try {
       const saved = await saveStorefrontSettings(userId, payload);
+
+      // Delete any previously saved category images that were replaced or removed
+      const nextPaths = new Set(
+        saved.categories.items
+          .map((item) => (item.imagePath && item.imageBucket ? `${item.imageBucket}:${item.imagePath}` : null))
+          .filter((v): v is string => Boolean(v))
+      );
+      settings.categories.items.forEach((prevItem) => {
+        if (
+          prevItem.imagePath &&
+          prevItem.imageBucket &&
+          !nextPaths.has(`${prevItem.imageBucket}:${prevItem.imagePath}`)
+        ) {
+          void deleteProductImage(prevItem.imagePath, prevItem.imageBucket, userId).catch(() => {});
+        }
+      });
+      // Saved uploads are no longer pending
+      pendingUploadsRef.current = [];
+
       setDraft(saved);
       setSellCatsText(saved.sell.categories.join('\n'));
       onSettingsSaved(saved);
@@ -115,6 +241,9 @@ export function AdminStorefrontEditor({
   const handleResetSection = () => {
     const def = DEFAULT_STOREFRONT_SETTINGS;
     if (section === 'categories') {
+      draft.categories.items.forEach((item) =>
+        removeUnsavedUpload(item.imagePath, item.imageBucket)
+      );
       setDraft((c) => ({ ...c, categories: def.categories }));
     } else if (section === 'deals') {
       setDraft((c) => ({ ...c, deals: def.deals }));
@@ -195,27 +324,101 @@ export function AdminStorefrontEditor({
             </div>
 
             <div className="grid sm:grid-cols-2 gap-4">
-              {draft.categories.items.map((cat, idx) => (
-                <div
-                  key={cat.id}
-                  className="border border-outline-variant/50 rounded-2xl p-4 space-y-3 bg-surface/50"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-14 h-14 rounded-xl overflow-hidden bg-surface-low shrink-0">
-                      <img
-                        src={safeImageUrl(cat.image, DEFAULT_STOREFRONT_SETTINGS.categories.items[idx].image)}
-                        alt={cat.title}
-                        className="w-full h-full object-cover"
-                      />
+              {draft.categories.items.map((cat, idx) => {
+                const isUploading = uploadingCatId === cat.id;
+                return (
+                  <div
+                    key={cat.id}
+                    className="border border-outline-variant/50 rounded-2xl p-4 space-y-3 bg-surface/50"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="w-20 h-20 rounded-xl overflow-hidden bg-surface-low border border-outline-variant/50 shrink-0 relative">
+                        <img
+                          src={safeImageUrl(cat.image, DEFAULT_STOREFRONT_SETTINGS.categories.items[idx].image)}
+                          alt={cat.title}
+                          className="w-full h-full object-cover"
+                        />
+                        {isUploading && (
+                          <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                            <Loader2 className="w-5 h-5 text-white animate-spin" />
+                          </div>
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1 space-y-2">
+                        <div>
+                          <p className="text-[11px] font-semibold uppercase tracking-wide text-outline">
+                            Tile: {cat.id}
+                          </p>
+                          <input
+                            type="text"
+                            value={cat.title}
+                            aria-label={`${cat.id} title`}
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              setDraft((c) => ({
+                                ...c,
+                                categories: {
+                                  ...c.categories,
+                                  items: c.categories.items.map((item, i) =>
+                                    i === idx ? { ...item, title: value } : item
+                                  ),
+                                },
+                              }));
+                            }}
+                            className="w-full mt-1 px-3 py-1.5 text-sm font-semibold bg-surface-lowest border border-outline-variant/70 rounded-lg focus:outline-none focus:border-primary"
+                          />
+                        </div>
+
+                        <input
+                          ref={(el) => {
+                            fileInputRefs.current[cat.id] = el;
+                          }}
+                          type="file"
+                          accept={PROFILE_AVATAR_ACCEPT}
+                          onChange={(e) => handleCategoryImageSelect(idx, e)}
+                          className="sr-only"
+                        />
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            disabled={isUploading || saving}
+                            onClick={() => fileInputRefs.current[cat.id]?.click()}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary text-primary text-xs font-semibold hover:bg-primary hover:text-white transition-colors disabled:opacity-60 cursor-pointer"
+                          >
+                            {isUploading ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <ImagePlus className="w-3.5 h-3.5" />
+                            )}
+                            <span>
+                              {isUploading
+                                ? 'Uploading...'
+                                : cat.imagePath
+                                  ? 'Change Picture'
+                                  : 'Upload Picture'}
+                            </span>
+                          </button>
+                          {cat.imagePath && (
+                            <button
+                              type="button"
+                              disabled={isUploading || saving}
+                              onClick={() => handleRemoveCategoryImage(idx)}
+                              aria-label={`Remove uploaded picture for ${cat.title}`}
+                              className="w-8 h-8 rounded-lg border border-outline-variant/80 text-outline hover:text-momo-airtel hover:bg-red-50 flex items-center justify-center cursor-pointer disabled:opacity-60"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[11px] font-semibold uppercase tracking-wide text-outline">
-                        Tile: {cat.id}
-                      </p>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-on-surface-variant mb-1">
+                        Subtitle
+                      </label>
                       <input
                         type="text"
-                        value={cat.title}
-                        aria-label={`${cat.id} title`}
+                        value={cat.subtitle}
                         onChange={(e) => {
                           const value = e.target.value;
                           setDraft((c) => ({
@@ -223,61 +426,52 @@ export function AdminStorefrontEditor({
                             categories: {
                               ...c.categories,
                               items: c.categories.items.map((item, i) =>
-                                i === idx ? { ...item, title: value } : item
+                                i === idx ? { ...item, subtitle: value } : item
                               ),
                             },
                           }));
                         }}
-                        className="w-full mt-1 px-3 py-1.5 text-sm font-semibold bg-surface-lowest border border-outline-variant/70 rounded-lg focus:outline-none focus:border-primary"
+                        className="w-full px-3 py-1.5 text-xs bg-surface-lowest border border-outline-variant/70 rounded-lg focus:outline-none focus:border-primary"
+                      />
+                    </div>
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <label className="text-[11px] font-semibold text-on-surface-variant">
+                          Image URL (or upload above)
+                        </label>
+                        <span className="text-[10px] text-outline">
+                          JPG, PNG, WEBP · max 5 MB
+                        </span>
+                      </div>
+                      <input
+                        type="text"
+                        value={cat.image}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          removeUnsavedUpload(cat.imagePath, cat.imageBucket);
+                          setDraft((c) => ({
+                            ...c,
+                            categories: {
+                              ...c.categories,
+                              items: c.categories.items.map((item, i) =>
+                                i === idx
+                                  ? {
+                                      ...item,
+                                      image: value,
+                                      imagePath: null,
+                                      imageBucket: null,
+                                    }
+                                  : item
+                              ),
+                            },
+                          }));
+                        }}
+                        className="w-full px-3 py-1.5 text-xs bg-surface-lowest border border-outline-variant/70 rounded-lg focus:outline-none focus:border-primary"
                       />
                     </div>
                   </div>
-                  <div>
-                    <label className="block text-[11px] font-semibold text-on-surface-variant mb-1">
-                      Subtitle
-                    </label>
-                    <input
-                      type="text"
-                      value={cat.subtitle}
-                      onChange={(e) => {
-                        const value = e.target.value;
-                        setDraft((c) => ({
-                          ...c,
-                          categories: {
-                            ...c.categories,
-                            items: c.categories.items.map((item, i) =>
-                              i === idx ? { ...item, subtitle: value } : item
-                            ),
-                          },
-                        }));
-                      }}
-                      className="w-full px-3 py-1.5 text-xs bg-surface-lowest border border-outline-variant/70 rounded-lg focus:outline-none focus:border-primary"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-semibold text-on-surface-variant mb-1">
-                      Image URL
-                    </label>
-                    <input
-                      type="text"
-                      value={cat.image}
-                      onChange={(e) => {
-                        const value = e.target.value;
-                        setDraft((c) => ({
-                          ...c,
-                          categories: {
-                            ...c.categories,
-                            items: c.categories.items.map((item, i) =>
-                              i === idx ? { ...item, image: value } : item
-                            ),
-                          },
-                        }));
-                      }}
-                      className="w-full px-3 py-1.5 text-xs bg-surface-lowest border border-outline-variant/70 rounded-lg focus:outline-none focus:border-primary"
-                    />
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
@@ -761,7 +955,7 @@ export function AdminStorefrontEditor({
         <div className="pt-2 border-t border-outline-variant/40 flex items-center gap-3">
           <button
             type="submit"
-            disabled={saving}
+            disabled={saving || uploadingCatId !== null}
             className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary-container disabled:opacity-60 cursor-pointer"
           >
             {saving && <Loader2 className="w-4 h-4 animate-spin" />}

@@ -172,7 +172,7 @@ export function Admin({
         const [productsRes, ordersRes, settingsRes] = await Promise.allSettled([
           loadDbProducts(userId),
           loadAllOrders(),
-          loadStorefrontSettings(),
+          loadStorefrontSettings(userId),
         ]);
 
         const errs: string[] = [];
@@ -1653,7 +1653,6 @@ ON CONFLICT DO NOTHING;`}
             section={storefrontSection}
             userId={adminUserId}
             settings={localStorefrontSettings}
-            onSelectSection={setStorefrontSection}
             onSettingsSaved={(next) => {
               setLocalStorefrontSettings(next);
               onStorefrontSettingsSaved?.(next);

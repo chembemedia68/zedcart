@@ -229,7 +229,7 @@ export default function App() {
   // Load storefront section settings (Categories, Deals, Track Order, Sell, Help)
   useEffect(() => {
     let active = true;
-    loadStorefrontSettings()
+    loadStorefrontSettings(authUser?.id ?? null)
       .then((next) => {
         if (active) setStorefrontSettings(next);
       })
@@ -239,7 +239,7 @@ export default function App() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [authUser?.id]);
 
   // Track Supabase Auth session and load user-owned database records
   useEffect(() => {
