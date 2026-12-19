@@ -12,10 +12,12 @@ import {
   RefreshCw,
   Search,
   ShieldAlert,
+  Store,
   Trash2,
   Truck,
   X,
 } from 'lucide-react';
+import { AdminMerchantRequests } from '../components/AdminMerchantRequests';
 import {
   AdminStorefrontEditor,
   STOREFRONT_ROW_ITEMS,
@@ -38,8 +40,10 @@ import {
   deleteDbProduct,
   loadAllOrders,
   loadDbProducts,
+  loadMerchantRequests,
   makeProductSlug,
   updateDbProduct,
+  type MerchantRequest,
 } from '../lib/supabaseAdmin';
 import {
   PROFILE_AVATAR_ACCEPT,
@@ -59,7 +63,7 @@ interface AdminPageProps {
   onSignOut: () => void;
 }
 
-type AdminTab = 'products' | 'prices' | 'orders' | 'storefront';
+type AdminTab = 'products' | 'prices' | 'orders' | 'merchants' | 'storefront';
 
 interface ProductFormState {
   editingId: string | null;
@@ -128,6 +132,7 @@ export function Admin({
 
   const [dbProducts, setDbProducts] = useState<Product[]>([]);
   const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const [merchantRequests, setMerchantRequests] = useState<MerchantRequest[]>([]);
   const [loadingData, setLoadingData] = useState(false);
   const [dataError, setDataError] = useState('');
   const [statusNotice, setStatusNotice] = useState('');
@@ -169,10 +174,11 @@ export function Admin({
       setLoadingData(true);
       setDataError('');
       try {
-        const [productsRes, ordersRes, settingsRes] = await Promise.allSettled([
+        const [productsRes, ordersRes, settingsRes, merchantsRes] = await Promise.allSettled([
           loadDbProducts(userId),
           loadAllOrders(),
           loadStorefrontSettings(userId),
+          loadMerchantRequests(),
         ]);
 
         const errs: string[] = [];
@@ -192,6 +198,12 @@ export function Admin({
         if (settingsRes.status === 'fulfilled') {
           setLocalStorefrontSettings(settingsRes.value);
           onStorefrontSettingsSaved?.(settingsRes.value);
+        }
+
+        if (merchantsRes.status === 'fulfilled') {
+          setMerchantRequests(merchantsRes.value);
+        } else {
+          errs.push('Run the latest supabase/admin_setup.sql to enable merchant onboarding requests.');
         }
 
         if (errs.length > 0) {
@@ -235,12 +247,12 @@ export function Admin({
     };
   }, [onNavigate, refreshAllData]);
 
-  // Realtime sync for customer orders
+  // Realtime sync for customer orders and merchant onboarding requests
   useEffect(() => {
     if (authState !== 'ready' || !adminUserId) return;
 
     const channel = supabase
-      .channel('admin-orders-live')
+      .channel('admin-orders-and-merchants-live')
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'orders' },
@@ -249,6 +261,17 @@ export function Admin({
             .then((nextOrders) => setOrders(nextOrders))
             .catch(() => {
               // Keep existing order list
+            });
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'merchant_requests' },
+        () => {
+          loadMerchantRequests()
+            .then((nextRequests) => setMerchantRequests(nextRequests))
+            .catch(() => {
+              // Keep existing request list
             });
         }
       )
@@ -819,6 +842,11 @@ ON CONFLICT DO NOTHING;`}
               { id: 'products' as AdminTab, label: `Products (${allProducts.length})`, icon: Package },
               { id: 'prices' as AdminTab, label: 'Price Check', icon: BadgeDollarSign },
               { id: 'orders' as AdminTab, label: `Orders (${orders.length})`, icon: Truck },
+              {
+                id: 'merchants' as AdminTab,
+                label: `Merchants (${merchantRequests.filter((r) => r.status === 'pending').length || merchantRequests.length})`,
+                icon: Store,
+              },
             ].map((tab) => {
               const Icon = tab.icon;
               const active = activeTab === tab.id;
@@ -1647,7 +1675,17 @@ ON CONFLICT DO NOTHING;`}
             )}
           </section>
         )}
-        {/* TAB 4: EDIT STOREFRONT (Categories, Deals, Track Order, Sell, Help) */}
+        {/* TAB 4: SELL ON ZEDCART — MERCHANT ONBOARDING REQUESTS */}
+        {activeTab === 'merchants' && (
+          <AdminMerchantRequests
+            requests={merchantRequests}
+            onRequestsChanged={setMerchantRequests}
+            onError={setDataError}
+            onNotice={showNotice}
+          />
+        )}
+
+        {/* TAB 5: EDIT STOREFRONT (Categories, Deals, Track Order, Sell, Help) */}
         {activeTab === 'storefront' && adminUserId && (
           <AdminStorefrontEditor
             section={storefrontSection}

@@ -3,6 +3,7 @@ import {
   CheckCircle2,
   ChevronDown,
   Heart,
+  Loader2,
   MessageCircle,
   Minus,
   Plus,
@@ -20,6 +21,7 @@ import {
   safeWhatsappHref,
   type StorefrontSettings,
 } from '../lib/storefrontSettings';
+import { submitMerchantRequest } from '../lib/supabaseAdmin';
 import type { OrderRecord, Product } from '../types/marketplace';
 import { ProductArtwork } from './ProductArtwork';
 
@@ -398,12 +400,14 @@ export function TrackOrderModal({
 
 interface SellModalProps {
   isOpen: boolean;
+  userId?: string | null;
   settings?: StorefrontSettings['sell'];
   onClose: () => void;
 }
 
 export function SellModal({
   isOpen,
+  userId,
   settings = DEFAULT_STOREFRONT_SETTINGS.sell,
   onClose,
 }: SellModalProps) {
@@ -412,14 +416,38 @@ export function SellModal({
     settings.categories[0] ?? 'Phones & Accessories'
   );
   const [phone, setPhone] = useState('+260 ');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: FormEvent) => {
+  const activeCategory = settings.categories.includes(category)
+    ? category
+    : (settings.categories[0] ?? 'Phones & Accessories');
+
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!business.trim()) return;
-    setSubmitted(true);
+    if (!business.trim() || submitting) return;
+    setError('');
+    setSubmitting(true);
+    try {
+      await submitMerchantRequest({
+        businessName: business,
+        category: activeCategory,
+        phone,
+        userId,
+      });
+      setSubmitted(true);
+    } catch (err) {
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Could not submit your request. Please try again in a moment.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -462,7 +490,9 @@ export function SellModal({
               type="button"
               onClick={() => {
                 setSubmitted(false);
+                setError('');
                 setBusiness('');
+                setPhone('+260 ');
                 onClose();
               }}
               className="w-full py-2.5 rounded-xl bg-primary text-white text-sm font-semibold cursor-pointer"
@@ -497,11 +527,7 @@ export function SellModal({
               </label>
               <select
                 id="sell-cat"
-                value={
-                  settings.categories.includes(category)
-                    ? category
-                    : (settings.categories[0] ?? '')
-                }
+                value={activeCategory}
                 onChange={(e) => setCategory(e.target.value)}
                 className="w-full px-3.5 py-2.5 text-sm bg-surface-low border border-outline-variant/70 rounded-xl focus:outline-none focus:border-primary"
               >
@@ -525,11 +551,22 @@ export function SellModal({
               />
             </div>
 
+            {error && (
+              <p
+                role="alert"
+                className="text-xs font-medium text-momo-airtel bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"
+              >
+                {error}
+              </p>
+            )}
+
             <button
               type="submit"
-              className="w-full py-3 rounded-xl bg-tertiary text-white text-sm font-semibold hover:bg-tertiary-container transition-colors cursor-pointer"
+              disabled={submitting}
+              className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-tertiary text-white text-sm font-semibold hover:bg-tertiary-container transition-colors disabled:opacity-60 cursor-pointer"
             >
-              {settings.ctaLabel}
+              {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
+              <span>{submitting ? 'Submitting...' : settings.ctaLabel}</span>
             </button>
           </form>
         )}

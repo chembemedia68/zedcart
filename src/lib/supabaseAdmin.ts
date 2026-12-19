@@ -367,3 +367,116 @@ export async function adminDeleteOrder(
   const { error } = await query;
   if (error) throw error;
 }
+
+// ---------- MERCHANT ONBOARDING REQUESTS ----------
+
+export type MerchantRequestStatus = 'pending' | 'reviewing' | 'approved' | 'declined';
+
+export const MERCHANT_STATUS_LABELS: Record<MerchantRequestStatus, string> = {
+  pending: 'Pending',
+  reviewing: 'Reviewing',
+  approved: 'Approved',
+  declined: 'Declined',
+};
+
+export interface MerchantRequest {
+  id: string;
+  userId: string | null;
+  businessName: string;
+  category: string;
+  phone: string;
+  status: MerchantRequestStatus;
+  adminNotes: string;
+  createdAt: string;
+}
+
+function isValidMerchantStatus(value: unknown): value is MerchantRequestStatus {
+  return (
+    value === 'pending' ||
+    value === 'reviewing' ||
+    value === 'approved' ||
+    value === 'declined'
+  );
+}
+
+export async function submitMerchantRequest(input: {
+  businessName: string;
+  category: string;
+  phone: string;
+  userId?: string | null;
+}): Promise<void> {
+  const businessName = input.businessName.trim();
+  const category = input.category.trim();
+  const phone = input.phone.trim();
+
+  if (businessName.length < 2 || businessName.length > 120) {
+    throw new Error('Please enter a valid business name (2–120 characters).');
+  }
+  if (category.length < 2 || category.length > 80) {
+    throw new Error('Please select a product category.');
+  }
+  const phoneDigits = phone.replace(/\D/g, '');
+  if (phoneDigits.length < 9 || phone.length > 30) {
+    throw new Error('Please enter a valid WhatsApp phone number.');
+  }
+
+  const { error } = await supabase.from('merchant_requests').insert({
+    user_id: input.userId ?? null,
+    business_name: businessName,
+    category,
+    phone,
+    status: 'pending',
+    admin_notes: '',
+  });
+
+  if (error) throw error;
+}
+
+export async function loadMerchantRequests(): Promise<MerchantRequest[]> {
+  const { data, error } = await supabase
+    .from('merchant_requests')
+    .select('id, user_id, business_name, category, phone, status, admin_notes, created_at')
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    userId: row.user_id ?? null,
+    businessName: row.business_name,
+    category: row.category,
+    phone: row.phone,
+    status: isValidMerchantStatus(row.status) ? row.status : 'pending',
+    adminNotes: typeof row.admin_notes === 'string' ? row.admin_notes : '',
+    createdAt: formatOrderDate(row.created_at),
+  }));
+}
+
+export async function adminUpdateMerchantRequest(
+  id: string,
+  updates: { status?: MerchantRequestStatus; adminNotes?: string }
+): Promise<void> {
+  const payload: Record<string, unknown> = {};
+  if (updates.status !== undefined) {
+    payload.status = updates.status;
+  }
+  if (updates.adminNotes !== undefined) {
+    payload.admin_notes = updates.adminNotes.trim().slice(0, 500);
+  }
+  const { error } = await supabase
+    .from('merchant_requests')
+    .update(payload)
+    .eq('id', id);
+
+  if (error) throw error;
+}
+
+export async function adminDeleteMerchantRequest(id: string): Promise<void> {
+  const { error } = await supabase
+    .from('merchant_requests')
+    .delete()
+    .eq('id', id);
+
+  if (error) throw error;
+}
+

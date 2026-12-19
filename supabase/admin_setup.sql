@@ -224,3 +224,49 @@ DROP POLICY IF EXISTS "Admins can delete site settings" ON public.site_settings;
 CREATE POLICY "Admins can delete site settings"
   ON public.site_settings FOR DELETE TO authenticated
   USING (public.is_admin());
+
+-- 8. Merchant Onboarding Requests (Sell on ZedCart)
+CREATE TABLE IF NOT EXISTS public.merchant_requests (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  business_name TEXT NOT NULL CHECK (char_length(trim(business_name)) BETWEEN 2 AND 120),
+  category TEXT NOT NULL CHECK (char_length(trim(category)) BETWEEN 2 AND 80),
+  phone TEXT NOT NULL CHECK (char_length(trim(phone)) BETWEEN 7 AND 30),
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'reviewing', 'approved', 'declined')),
+  admin_notes TEXT NOT NULL DEFAULT '' CHECK (char_length(admin_notes) <= 500),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+DROP TRIGGER IF EXISTS set_merchant_requests_updated_at ON public.merchant_requests;
+CREATE TRIGGER set_merchant_requests_updated_at
+  BEFORE UPDATE ON public.merchant_requests
+  FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
+
+ALTER TABLE public.merchant_requests ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Anyone can submit merchant requests" ON public.merchant_requests;
+CREATE POLICY "Anyone can submit merchant requests"
+  ON public.merchant_requests FOR INSERT TO anon, authenticated
+  WITH CHECK (
+    status = 'pending'
+    AND admin_notes = ''
+    AND (user_id IS NULL OR user_id = auth.uid())
+  );
+
+DROP POLICY IF EXISTS "Admins can view merchant requests" ON public.merchant_requests;
+CREATE POLICY "Admins can view merchant requests"
+  ON public.merchant_requests FOR SELECT TO authenticated
+  USING (public.is_admin());
+
+DROP POLICY IF EXISTS "Admins can update merchant requests" ON public.merchant_requests;
+CREATE POLICY "Admins can update merchant requests"
+  ON public.merchant_requests FOR UPDATE TO authenticated
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
+
+DROP POLICY IF EXISTS "Admins can delete merchant requests" ON public.merchant_requests;
+CREATE POLICY "Admins can delete merchant requests"
+  ON public.merchant_requests FOR DELETE TO authenticated
+  USING (public.is_admin());
+

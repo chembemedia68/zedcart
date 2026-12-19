@@ -909,6 +909,7 @@ export default function App() {
 
       <SellModal
         isOpen={sellOpen}
+        userId={authUser?.id ?? null}
         settings={storefrontSettings.sell}
         onClose={() => setSellOpen(false)}
       />
