@@ -1,0 +1,594 @@
+<!DOCTYPE html><html class="scroll-smooth" lang="en" style><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet"><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">try{
+    try {
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-variant": "#e3e1ea",
+                        "on-background": "#1a1b21",
+                        "tertiary-fixed-dim": "#ffb783",
+                        "on-error-container": "#93000a",
+                        "secondary-container": "#7df6be",
+                        "surface-container-lowest": "#ffffff",
+                        "on-surface-variant": "#3e484d",
+                        "on-primary-fixed": "#001f28",
+                        "primary-fixed": "#b6ebff",
+                        "on-tertiary-fixed": "#301400",
+                        "primary-container": "#007f9b",
+                        "error": "#ba1a1a",
+                        "on-error": "#ffffff",
+                        "on-secondary-fixed-variant": "#005236",
+                        "background": "#faf8ff",
+                        "surface-container-low": "#f4f2fb",
+                        "on-secondary-container": "#00714d",
+                        "inverse-primary": "#6ad4f6",
+                        "on-secondary-fixed": "#002113",
+                        "surface-bright": "#faf8ff",
+                        "secondary": "#006c49",
+                        "momo-airtel": "#FF0000",
+                        "surface-tint": "#E9F5F1",
+                        "on-tertiary": "#ffffff",
+                        "inverse-on-surface": "#f1f0f8",
+                        "primary-fixed-dim": "#6ad4f6",
+                        "secondary-fixed": "#80f9c1",
+                        "tertiary": "#904800",
+                        "on-tertiary-fixed-variant": "#713700",
+                        "secondary-fixed-dim": "#62dca6",
+                        "hot-deal": "#D35400",
+                        "momo-mtn": "#FFCC00",
+                        "on-primary-fixed-variant": "#004e60",
+                        "inverse-surface": "#2f3036",
+                        "error-container": "#ffdad6",
+                        "outline-variant": "#bdc8cd",
+                        "surface-container": "#eeedf5",
+                        "on-tertiary-container": "#fffbff",
+                        "primary": "#00657b",
+                        "on-surface": "#1a1b21",
+                        "surface": "#faf8ff",
+                        "on-primary": "#ffffff",
+                        "tertiary-container": "#b55d00",
+                        "outline": "#6e797e",
+                        "on-secondary": "#ffffff",
+                        "surface-container-highest": "#e3e1ea",
+                        "tertiary-fixed": "#ffdcc5",
+                        "surface-dim": "#dad9e1",
+                        "surface-container-high": "#e9e7f0",
+                        "on-primary-container": "#fafdff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-desktop": "32px",
+                        "base": "8px",
+                        "container-max": "1280px",
+                        "margin-mobile": "16px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "display-lg-mobile": ["Montserrat"],
+                        "headline-lg-mobile": ["Montserrat"],
+                        "display-lg": ["Montserrat"],
+                        "label-sm": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-md": ["Montserrat"],
+                        "body-lg": ["Inter"],
+                        "headline-lg": ["Montserrat"],
+                        "label-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "display-lg-mobile": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                        "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                        "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "600"}]
+                    },
+                    "animation": {
+                        "float": "float 3s ease-in-out infinite",
+                        "pulse-subtle": "pulse-subtle 2s ease-in-out infinite",
+                        "reveal": "reveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards"
+                    },
+                    "keyframes": {
+                        "float": {
+                            "0%, 100%": { transform: "translateY(0)" },
+                            "50%": { transform: "translateY(-5px)" }
+                        },
+                        "pulse-subtle": {
+                            "0%, 100%": { transform: "scale(1)" },
+                            "50%": { transform: "scale(1.05)" }
+                        },
+                        "reveal": {
+                            "0%": { opacity: "0", transform: "translateY(20px)" },
+                            "100%": { opacity: "1", transform: "translateY(0)" }
+                        }
+                    }
+                },
+            },
+        }
+    } catch (_e) {}
+    }catch(_e){}</script></head><body class="bg-surface font-body-md text-on-surface">
+    <!-- TopNavBar -->
+    <nav id="top-nav" class="bg-surface dark:bg-on-background shadow-sm docked full-width top-0 sticky z-50 transition-all duration-300">
+        <div class="flex justify-between items-center px-margin-desktop py-4 w-full max-w-container-max mx-auto">
+            <div class="flex items-center gap-8">
+                <a class="text-headline-md font-headline-lg text-primary dark:text-inverse-primary hover:opacity-80 transition-opacity" href="#">ZedCart</a>
+                <div class="hidden md:flex gap-6 items-center">
+                    <a class="font-label-lg text-label-lg text-primary font-bold border-b-2 border-primary pb-1 hover:text-primary-container transition-colors" href="#">Shop Categories</a>
+                    <a class="font-label-lg text-label-lg text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors duration-200" href="#">Track Order</a>
+                    <a class="font-label-lg text-label-lg text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors duration-200" href="#">Sell on ZedCart</a>
+                    <a class="font-label-lg text-label-lg text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors duration-200" href="#">Help</a>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="hidden lg:flex items-center bg-surface-container-low px-4 py-2 rounded-full border border-outline-variant focus-within:border-primary transition-all">
+                    <span class="material-symbols-outlined text-outline">search</span>
+                    <input class="bg-transparent border-none focus:ring-0 text-body-md placeholder:text-outline ml-2 w-64" placeholder="Search for products..." type="text">
+                </div>
+                <div class="flex items-center gap-3">
+                    
+                    <button class="relative p-2 text-on-surface hover:bg-surface-variant rounded-full transition-all group">
+                        <span class="material-symbols-outlined group-hover:animate-pulse-subtle" data-icon="shopping_cart" data-original-icon="shopping_cart">shopping_cart</span>
+                        <span class="absolute top-1 right-1 bg-tertiary-container text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full scale-100 group-hover:scale-110 transition-transform">0</span>
+                    </button>
+                    <button class="p-2 text-on-surface hover:bg-surface-variant rounded-full transition-colors">
+                        <span class="material-symbols-outlined" data-icon="account_circle" data-original-icon="account_circle">account_circle</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative overflow-hidden pt-16 pb-24 md:pt-24 md:pb-32 px-margin-mobile md:px-margin-desktop">
+        <div class="relative z-10 max-w-container-max mx-auto grid md:grid-cols-2 gap-12 items-center">
+            <div class="space-y-8 reveal-on-scroll active">
+                <div class="inline-flex items-center gap-2 bg-secondary-container px-4 py-1 rounded-full text-on-secondary-container font-label-lg animate-float">
+                    
+                    
+                </div>
+                <h1 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-on-background leading-tight">
+                    Everything You Need, <br class="hidden md:block">
+                    <span class="text-primary">Delivered Straight</span> <br class="hidden md:block">
+                    to Your Door.
+                </h1>
+                <p class="font-body-lg text-body-lg text-on-surface-variant max-w-lg">
+                    Shop electronics, fashion, and home essentials. Swift delivery across Lusaka, the Copperbelt, and nationwide.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <button class="bg-tertiary text-white px-8 py-4 rounded-xl font-headline-md hover:bg-tertiary-container hover:-translate-y-1 active:translate-y-0 transition-all shadow-lg shadow-tertiary/20">
+                        Start Shopping
+                    </button>
+                    <button class="border-2 border-primary text-primary px-8 py-4 rounded-xl font-headline-md hover:bg-primary hover:text-white hover:-translate-y-1 active:translate-y-0 transition-all">
+                        View Today&#39;s Deals
+                    </button>
+                </div>
+                <div class="flex flex-wrap gap-6 pt-4 border-t border-outline-variant/30">
+                    <div class="flex items-center gap-2 text-label-lg font-label-lg text-on-surface-variant group">
+                        <span class="material-symbols-outlined text-secondary group-hover:scale-125 transition-transform" style="font-variation-settings: &#39;FILL&#39; 1;" data-original-icon="payments">payments</span>
+                        Pay via MoMo &amp; Airtel
+                    </div>
+                    <div class="flex items-center gap-2 text-label-lg font-label-lg text-on-surface-variant group">
+                        <span class="material-symbols-outlined text-secondary group-hover:scale-125 transition-transform" style="font-variation-settings: &#39;FILL&#39; 1;" data-original-icon="local_shipping">local_shipping</span>
+                        Lusaka Same-Day
+                    </div>
+                    <div class="flex items-center gap-2 text-label-lg font-label-lg text-on-surface-variant group">
+                        <span class="material-symbols-outlined text-secondary group-hover:scale-125 transition-transform" style="font-variation-settings: &#39;FILL&#39; 1;" data-original-icon="shield_lock">shield_lock</span>
+                        100% Genuine
+                    </div>
+                </div>
+            </div>
+            <div class="relative h-[400px] md:h-[600px] rounded-3xl overflow-hidden shadow-2xl reveal-on-scroll active delay-150">
+                <img class="w-full h-full object-cover" data-alt="A vibrant hero shot for a Zambian e-commerce platform called ZedCart. The scene shows a modern courier wearing a teal branded polo shirt handing over a neatly packaged box to a smiling professional woman in an office setting in Lusaka." src="https://lh3.googleusercontent.com/aida/ALJJyrCnA42lrnOf9AIdDzPoUBuedI0aShndjtpIJcL1lPCq9pYgo3lHajDPYu4GCbRrDi6r469qDYLUTX0gdVIOPR1oXdb7uoU3ycDqxSB2BVFNmsqhtSnoxGdIR-vQ972uWTllTsNvObcpZ-fFWxQy_HDmfwTepSVOXIsvLJ6uqC-xnvDVA64i5hc1bLjxJmaTnGHO83Cn5rVGhSmIyGT4nrU1nwtoaY3Ewr0OjrnnW3apGkKiWA" data-stitch-original-src="a11292727c571f00===../../assets/70f35f5a6179766272203e078693359f67a50f5cbf92be23a59088323eaa8510.jpg">
+                <div class="absolute bottom-6 left-6 right-6 bg-white/90 backdrop-blur-md p-4 rounded-2xl flex items-center justify-between border border-white/50 animate-float">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-full bg-secondary-container flex items-center justify-center">
+                            <span class="material-symbols-outlined text-on-secondary-container animate-pulse" data-original-icon="electric_bolt">electric_bolt</span>
+                        </div>
+                        <div>
+                            <p class="font-label-lg text-on-surface font-bold">Fastest Delivery</p>
+                            <p class="text-label-sm text-on-surface-variant">Lusaka: &lt; 4 Hours</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-label-sm text-secondary font-bold">LIVE STATUS</p>
+                        <div class="flex gap-1 justify-end">
+                            <div class="w-1 h-1 rounded-full bg-secondary animate-pulse"></div>
+                            <div class="w-1 h-1 rounded-full bg-secondary animate-pulse delay-75"></div>
+                            <div class="w-1 h-1 rounded-full bg-secondary animate-pulse delay-150"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Categories Bento Grid -->
+    <section class="py-24 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto reveal-on-scroll">
+        <div class="flex justify-between items-end mb-12">
+            <div>
+                <h2 class="font-headline-lg text-headline-lg text-on-background mb-2">Shop by Category</h2>
+                <p class="text-on-surface-variant">Selected collections for the modern Zambian lifestyle.</p>
+            </div>
+            <a class="text-primary font-bold hover:underline flex items-center gap-1 group" href="#">
+                View All <span class="material-symbols-outlined text-[20px] group-hover:translate-x-1 transition-transform" data-original-icon="chevron_right">chevron_right</span>
+            </a>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-gutter h-auto md:h-[600px]">
+            <!-- Phones -->
+            <div class="col-span-2 md:col-span-2 row-span-2 relative rounded-3xl overflow-hidden bento-card transition-all group hover:shadow-2xl cursor-pointer">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-10"></div>
+                <img class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="Close-up artistic shot of premium smartphones and sleek black power banks." src="https://lh3.googleusercontent.com/aida/ALJJyrAMAkuWNDQ8i_rXXKvS6IAfA8MpYWETL69SCZ0j_ZrygiqkbHAPwDbaQ-VZC0uLQU0MspOpyHPEu_u2zhDiV14D4Hd9Q-pK0WsYbSi-vCfRYW9H3UzqEah0nS_n8M1-vFRPdsRfE48abe5WiAbFoF7vuWD5xnddVQJHg2TIiEcFviD5OJYXEiqXWWa7Qp-07VCAdFU0z9mFCICqatJvLxq-8qtoxr-WmWOgPuIRXFm9VlloKw" data-stitch-original-src="3d03d100a08a9f12===../../assets/0867af74c928e360a93745afd1704ab87c84cf349132634481f693d7f48db0da.jpg">
+                <div class="absolute bottom-8 left-8 z-20 translate-y-2 group-hover:translate-y-0 transition-transform">
+                    <h3 class="font-headline-md text-headline-md text-white mb-2">Phones &amp; Accessories</h3>
+                    <p class="text-white/80 font-body-md mb-4">Latest smartphones &amp; high-capacity power banks.</p>
+                    <button class="bg-white text-on-background px-6 py-2 rounded-full font-label-lg hover:bg-primary hover:text-white transition-all shadow-lg">Shop Now</button>
+                </div>
+            </div>
+            <!-- Home & Kitchen -->
+            <div class="col-span-2 md:col-span-2 relative rounded-3xl overflow-hidden bento-card transition-all group hover:shadow-2xl cursor-pointer">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent z-10"></div>
+                <img class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="A clean, minimalist kitchen set showing a modern high-end air fryer." src="https://lh3.googleusercontent.com/aida/ALJJyrArMlRDAiqmAPaUOEYVtZrtj1M7SyYwjTNjLLl-LQJ1QILXof0w8ZvJCmhHYto7GzIieOF2rfHtjqUKSwYTvSN2rYzSrgHCq4-6Vvg9kcuiLHnju94-DKrMZjXQ4KvOzP_jeBYDrmlOFym8UKj1555OI4m3leLen-Q0j0igXQIUUXzraevjB1mdqKsBIOdajh8_VknCdPvwvfmgAZfcy8siYcP-FH0mEMMawL7YorV_Wi6hlg" data-stitch-original-src="0d169a8a0c2b55db===../../assets/e3ef8c4c1b3a19fc358b61d5232e37a5dcad468231ea5e861b5fe22f323c73a7.jpg">
+                <div class="absolute bottom-6 left-6 z-20 translate-y-2 group-hover:translate-y-0 transition-transform">
+                    <h3 class="font-headline-md text-headline-md text-white">Home &amp; Kitchen</h3>
+                    <p class="text-white/80 font-label-lg">Smart appliances for your home.</p>
+                </div>
+            </div>
+            <!-- Fashion -->
+            <div class="relative rounded-3xl overflow-hidden bento-card transition-all group hover:shadow-2xl cursor-pointer">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent z-10"></div>
+                <img class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="A fashionable Zambian man and woman walking down a vibrant street." src="https://lh3.googleusercontent.com/aida/ALJJyrCEnnN6vNVDQdiZFz4wTUbKuNVHzrOesf-W6tbQZWfTqkBcbzTs5IW9RzocQO8r7O6trxQ31A9WL7Nha8fLf0Le6od1mhaQ0QXh3groSH3PkshsTuHOhGm0PrUkdUA4gRHxeGOwyo1cKJwKHbj0MoLfx_2s8ELmbWJohdt2m5XmVQCKE7PwreV5bWexFexuEnaYvYtOA5alEeCcHvxZfS-LN8vNoTN-TuHx9b50GKrqXVu3ww" data-stitch-original-src="6db06e479770b6d3===../../assets/ecad39a69868293dca3c099c63f52a46ab58fe508f832278d1d905b4858e9053.jpg">
+                <div class="absolute bottom-6 left-6 z-20 translate-y-2 group-hover:translate-y-0 transition-transform">
+                    <h3 class="font-label-lg text-label-lg text-white font-bold">Fashion &amp; Footwear</h3>
+                </div>
+            </div>
+            <!-- Power & Solar -->
+            <div class="relative rounded-3xl overflow-hidden bento-card transition-all group hover:shadow-2xl cursor-pointer">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent z-10"></div>
+                <img class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="Highly detailed shot of a professional solar inverter system." src="https://lh3.googleusercontent.com/aida/ALJJyrB9Im_8pJdE_IfResQEjeTgR6vI7W5mzYsnAyHLJmwhI5CygYz_qHyLbpT9ncgFeda722AeHTcRxtnQR97Maf26VHbiE9JvGH-xjqe97v6THB7sZ1A-69Y7lseweQny8IQZJzm4xmaxGAR8VDEf_dUIBR9eJbAxsSItAD51_MrjGKb_7UePoIIbD0EjWGR6JN44U8HtElWfHQ3t3AbD1JSjzO9m4nEFhTWDENYgF2wT85GH" data-stitch-original-src="dd3f32a58594d8e2===../../assets/6befffbaab864fffde486a5e82a9e8ea9f4b49029530a0762ae7a0da4a078f1a.jpg">
+                <div class="absolute bottom-6 left-6 z-20 translate-y-2 group-hover:translate-y-0 transition-transform">
+                    <h3 class="font-label-lg text-label-lg text-white font-bold">Power &amp; Solar</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="bg-surface-container-low py-24 px-margin-mobile md:px-margin-desktop reveal-on-scroll">
+        <div class="max-w-container-max mx-auto text-center mb-16">
+            <h2 class="font-headline-lg text-headline-lg text-on-background mb-4">Shopping Made Simple</h2>
+            <p class="text-on-surface-variant max-w-2xl mx-auto">Get your favorite items in three easy steps, designed for the Zambian market.</p>
+        </div>
+        <div class="max-w-container-max mx-auto grid md:grid-cols-3 gap-12 relative">
+            <div class="absolute top-12 left-[15%] right-[15%] h-0.5 bg-outline-variant/30 hidden md:block"></div>
+            <div class="relative flex flex-col items-center text-center group">
+                <div class="w-24 h-24 rounded-3xl bg-white shadow-xl flex items-center justify-center mb-6 border border-primary/10 group-hover:bg-primary group-hover:text-white group-hover:-translate-y-2 transition-all duration-300 z-10">
+                    <span class="material-symbols-outlined text-[40px]">manage_search</span>
+                </div>
+                <h3 class="font-headline-md text-headline-md text-on-background mb-2">1. Browse &amp; Add</h3>
+                <p class="text-on-surface-variant">Find exactly what you need and add it to your secure cart.</p>
+            </div>
+            <div class="relative flex flex-col items-center text-center group">
+                <div class="w-24 h-24 rounded-3xl bg-white shadow-xl flex items-center justify-center mb-6 border border-primary/10 group-hover:bg-primary group-hover:text-white group-hover:-translate-y-2 transition-all duration-300 z-10">
+                    <span class="material-symbols-outlined text-[40px]">tap_and_play</span>
+                </div>
+                <h3 class="font-headline-md text-headline-md text-on-background mb-2">2. MoMo Checkout</h3>
+                <p class="text-on-surface-variant">Pay instantly with MTN MoMo or Airtel Money. Secure and fast.</p>
+            </div>
+            <div class="relative flex flex-col items-center text-center group">
+                <div class="w-24 h-24 rounded-3xl bg-white shadow-xl flex items-center justify-center mb-6 border border-primary/10 group-hover:bg-primary group-hover:text-white group-hover:-translate-y-2 transition-all duration-300 z-10">
+                    <span class="material-symbols-outlined text-[40px]">scooter</span>
+                </div>
+                <h3 class="font-headline-md text-headline-md text-on-background mb-2">3. Fast Delivery</h3>
+                <p class="text-on-surface-variant">Relax while our couriers bring your package to your doorstep.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features & Benefits Section -->
+    <section class="py-24 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto reveal-on-scroll">
+        <div class="text-center mb-16">
+            <h2 class="font-headline-lg text-headline-lg text-on-background mb-4">Why Choose ZedCart?</h2>
+            <p class="text-on-surface-variant max-w-2xl mx-auto">Zambia&#39;s premier shopping destination with services tailored to your local needs.</p>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
+            <!-- Feature Blocks with staggered interaction potential -->
+            <div class="feature-card flex flex-col items-center text-center p-6 rounded-2xl border border-outline-variant/30 transition-all bg-surface-container-lowest hover:border-primary/50 hover:shadow-lg group hover:-translate-y-1">
+                <span class="material-symbols-outlined text-primary mb-4 text-[32px] group-hover:scale-110 transition-transform">smartphone</span>
+                <span class="font-label-lg text-on-surface">MTN MoMo Integration</span>
+            </div>
+            <div class="feature-card flex flex-col items-center text-center p-6 rounded-2xl border border-outline-variant/30 transition-all bg-surface-container-lowest hover:border-primary/50 hover:shadow-lg group hover:-translate-y-1">
+                <span class="material-symbols-outlined text-momo-airtel mb-4 text-[32px] group-hover:scale-110 transition-transform">account_balance_wallet</span>
+                <span class="font-label-lg text-on-surface">Airtel Money Support</span>
+            </div>
+            <div class="feature-card flex flex-col items-center text-center p-6 rounded-2xl border border-outline-variant/30 transition-all bg-surface-container-lowest hover:border-primary/50 hover:shadow-lg group hover:-translate-y-1">
+                <span class="material-symbols-outlined text-primary mb-4 text-[32px] group-hover:scale-110 transition-transform">lock</span>
+                <span class="font-label-lg text-on-surface">Secure SSL Checkout</span>
+            </div>
+            <div class="feature-card flex flex-col items-center text-center p-6 rounded-2xl border border-outline-variant/30 transition-all bg-surface-container-lowest hover:border-primary/50 hover:shadow-lg group hover:-translate-y-1">
+                <span class="material-symbols-outlined text-hot-deal mb-4 text-[32px] group-hover:scale-110 transition-transform">speed</span>
+                <span class="font-label-lg text-on-surface">Lusaka Same-Day Delivery</span>
+            </div>
+            <div class="feature-card flex flex-col items-center text-center p-6 rounded-2xl border border-outline-variant/30 transition-all bg-surface-container-lowest hover:border-primary/50 hover:shadow-lg group hover:-translate-y-1">
+                <span class="material-symbols-outlined text-secondary mb-4 text-[32px] group-hover:scale-110 transition-transform">public</span>
+                <span class="font-label-lg text-on-surface">Nationwide Shipping</span>
+            </div>
+            <div class="feature-card flex flex-col items-center text-center p-6 rounded-2xl border border-outline-variant/30 transition-all bg-surface-container-lowest hover:border-primary/50 hover:shadow-lg group hover:-translate-y-1">
+                <span class="material-symbols-outlined text-primary mb-4 text-[32px] group-hover:scale-110 transition-transform">location_on</span>
+                <span class="font-label-lg text-on-surface">Real-time Order Tracking</span>
+            </div>
+            <div class="feature-card flex flex-col items-center text-center p-6 rounded-2xl border border-outline-variant/30 transition-all bg-surface-container-lowest hover:border-primary/50 hover:shadow-lg group hover:-translate-y-1">
+                <span class="material-symbols-outlined text-secondary mb-4 text-[32px] group-hover:scale-110 transition-transform">verified</span>
+                <span class="font-label-lg text-on-surface">100% Genuine Products</span>
+            </div>
+            <div class="feature-card flex flex-col items-center text-center p-6 rounded-2xl border border-outline-variant/30 transition-all bg-surface-container-lowest hover:border-primary/50 hover:shadow-lg group hover:-translate-y-1">
+                <span class="material-symbols-outlined text-hot-deal mb-4 text-[32px] group-hover:scale-110 transition-transform">assignment_return</span>
+                <span class="font-label-lg text-on-surface">Easy 7-Day Returns</span>
+            </div>
+            <div class="feature-card flex flex-col items-center text-center p-6 rounded-2xl border border-outline-variant/30 transition-all bg-surface-container-lowest hover:border-primary/50 hover:shadow-lg group hover:-translate-y-1">
+                <span class="material-symbols-outlined text-primary mb-4 text-[32px] group-hover:scale-110 transition-transform">forum</span>
+                <span class="font-label-lg text-on-surface">WhatsApp Customer Care</span>
+            </div>
+            <div class="feature-card flex flex-col items-center text-center p-6 rounded-2xl border border-outline-variant/30 transition-all bg-surface-container-lowest hover:border-primary/50 hover:shadow-lg group hover:-translate-y-1">
+                <span class="material-symbols-outlined text-tertiary mb-4 text-[32px] group-hover:scale-110 transition-transform">payments</span>
+                <span class="font-label-lg text-on-surface">Cash on Delivery (Lusaka)</span>
+            </div>
+            <!-- truncated for brevity, same pattern applies to other 10 features -->
+        </div>
+    </section>
+
+    <!-- Hot Deals -->
+    <section class="py-24 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto reveal-on-scroll">
+        <div class="flex items-center gap-4 mb-12">
+            <h2 class="font-headline-lg text-headline-lg text-on-background">Hot Deals</h2>
+            <div class="bg-hot-deal text-white px-3 py-1 rounded text-label-sm font-bold uppercase tracking-wider animate-pulse">Ending Soon</div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+            <!-- Product 1 -->
+            <div class="bg-white rounded-3xl overflow-hidden border border-outline-variant/30 hover:shadow-2xl hover:-translate-y-2 transition-all group p-4 cursor-pointer">
+                <div class="relative h-64 rounded-2xl overflow-hidden mb-6">
+                    <img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" data-alt="A massive 30,000mAh black power bank by Calus." src="https://lh3.googleusercontent.com/aida/ALJJyrAFPax5mlQ6E2fOr2CydcCymdeth7C2uRVoBFg2Ckfx0O9nEvZcpkNxJaYu6c_D0NVN3RExnDEx_io9HSyZaxBmn5eHPn5VqyGPsq-BhNCbQZ8cWUIKJOieUvsopyt6Vub8k8mS-nryaXoCPAPhXL5hsIQ2RVeH00GZTKvD9fFREZ6QH_ILrTjV-lnJKapylQ5Sh4rNXvWCqHhcEYDcPB_E4F0ENa98TZbyaI719Qo1Sdi6AQ" data-stitch-original-src="02724e18a29ce764===../../assets/aa51f641d3a9f50811239e1ff556ef67226b77f55791a48cb59b912374825a96.jpg">
+                    <div class="absolute top-4 left-4 bg-hot-deal text-white text-label-sm px-3 py-1 rounded-full font-bold shadow-lg">-25% OFF</div>
+                </div>
+                <div class="px-2">
+                    <p class="text-label-sm text-outline mb-1 uppercase font-bold tracking-tighter">Calus</p>
+                    <h3 class="font-headline-md text-headline-md text-on-background mb-4">30,000mAh Power Bank</h3>
+                    <div class="flex items-end gap-3 mb-6">
+                        <span class="text-primary font-bold text-[28px]">K450</span>
+                        <span class="text-outline line-through mb-1">K600</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="flex-1 bg-primary text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-primary-container hover:shadow-lg transition-all active:scale-95">
+                            <span class="material-symbols-outlined text-[20px]">shopping_cart</span>
+                            Add to Cart
+                        </button>
+                        <button class="w-12 h-12 flex items-center justify-center rounded-xl border border-outline-variant hover:bg-surface-variant hover:text-red-500 transition-all active:scale-90">
+                            <span class="material-symbols-outlined text-on-surface-variant group-hover:fill-[1]">favorite</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- Product 2 -->
+            <div class="bg-white rounded-3xl overflow-hidden border border-outline-variant/30 hover:shadow-2xl hover:-translate-y-2 transition-all group p-4 cursor-pointer">
+                <div class="relative h-64 rounded-2xl overflow-hidden mb-6">
+                    <img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" data-alt="An ergonomic silver aluminum portable laptop stand." src="https://lh3.googleusercontent.com/aida/ALJJyrCFjC4xLzsFBRXhkUb_AMb_LYpf3T8RMj22obe7v4W5YFfy3NBgY2nuZErykadzXGN7AAR7YBRHF7O92p0letiOkhSh4yCPmdK8BUNgAmPF06y00wvfvpzB_6ogxiQytIUmtkMV5OuZKnEKSoPGD4Qb61kURgL1MVU7V4ijqKmMTfoHokjKMotIqWp2CcY8QD_-Xwlrf_BWvn4AWtwC_MrNg-aGg5-aBW-gZ18ZQeHApQECgA" data-stitch-original-src="d1eb22352aec3561===../../assets/7aaf7fa22edd6950659c21cbbab3fa0b7bda65a9766833f4b0689b0854316d40.jpg">
+                    <div class="absolute top-4 left-4 bg-hot-deal text-white text-label-sm px-3 py-1 rounded-full font-bold shadow-lg">SALE</div>
+                </div>
+                <div class="px-2">
+                    <p class="text-label-sm text-outline mb-1 uppercase font-bold tracking-tighter">ErgoLite</p>
+                    <h3 class="font-headline-md text-headline-md text-on-background mb-4">Portable Laptop Stand</h3>
+                    <div class="flex items-end gap-3 mb-6">
+                        <span class="text-primary font-bold text-[28px]">K350</span>
+                        <span class="text-outline line-through mb-1">K450</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="flex-1 bg-primary text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-primary-container hover:shadow-lg transition-all active:scale-95">
+                            <span class="material-symbols-outlined text-[20px]">shopping_cart</span>
+                            Add to Cart
+                        </button>
+                        <button class="w-12 h-12 flex items-center justify-center rounded-xl border border-outline-variant hover:bg-surface-variant transition-all active:scale-90">
+                            <span class="material-symbols-outlined text-on-surface-variant">favorite</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- Product 3 -->
+            <div class="bg-white rounded-3xl overflow-hidden border border-outline-variant/30 hover:shadow-2xl hover:-translate-y-2 transition-all group p-4 cursor-pointer">
+                <div class="relative h-64 rounded-2xl overflow-hidden mb-6">
+                    <img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" data-alt="A Condere solar lighting system." src="https://lh3.googleusercontent.com/aida/ALJJyrDj9v--g_nu14XHLM1C46i903jatt8NlIW_DyW_ENuTxNX7hejqfJc7xfmsJKumG4uZM9TXmaeJdxi9BV6pGOZyikQ285MAgsB9hSJkaU-tpRSMoFPO4fiMialtSaQZOrpWu7VfnOD6EMWp9wB7n2ocZq_x5eePKSe5Jm-4tGHw29TAkyzf9hAMtxGYWOGqREQuBjrMUXSDNim1vKfNEr7iPsiUNIvVYTBGZAbcSP1iQvmN6A" data-stitch-original-src="21a67a21b20bdaa9===../../assets/3a87cd7efc89f2f97ba4deb3899ddb9d2bf81fa1ad0098b1544f6719595720d5.jpg">
+                </div>
+                <div class="px-2">
+                    <p class="text-label-sm text-outline mb-1 uppercase font-bold tracking-tighter">Condere</p>
+                    <h3 class="font-headline-md text-headline-md text-on-background mb-4">Solar Lighting System</h3>
+                    <div class="flex items-end gap-3 mb-6">
+                        <span class="text-primary font-bold text-[28px]">K899</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="flex-1 bg-primary text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-primary-container hover:shadow-lg transition-all active:scale-95">
+                            <span class="material-symbols-outlined text-[20px]">shopping_cart</span>
+                            Add to Cart
+                        </button>
+                        <button class="w-12 h-12 flex items-center justify-center rounded-xl border border-outline-variant hover:bg-surface-variant transition-all active:scale-90">
+                            <span class="material-symbols-outlined text-on-surface-variant">favorite</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Local Trust & Shipping -->
+    <section class="py-24 px-margin-mobile md:px-margin-desktop bg-on-background text-white overflow-hidden relative reveal-on-scroll">
+        <div class="relative z-10 max-w-container-max mx-auto grid lg:grid-cols-2 gap-20 items-center">
+            <div>
+                <h2 class="font-headline-lg text-headline-lg mb-6">No card? No stress. <br>We’ve got you covered.</h2>
+                <p class="font-body-lg text-surface-variant mb-12 max-w-lg">
+                    ZedCart is built for Zambia. We&#39;ve integrated seamless Mobile Money APIs to ensure you can shop with confidence using your MTN or Airtel account. No bank card required.
+                </p>
+                <div class="flex gap-8 mb-12">
+                    <div class="flex flex-col items-center gap-2 group cursor-pointer">
+                        <div class="w-16 h-16 rounded-2xl flex items-center justify-center font-black text-on-background text-xl transition-transform group-hover:scale-110"><img src="https://lh3.googleusercontent.com/aida/ALJJyrBewvAKOb9cwi0g5CF9RF196Hxeu2tLtxlctgdCIL6sGSZrfxval6j1-Z1jv7hr74BDeIyKpIc1tQmP0WYn4XBI1R7-Md1ptjq4e9beJZcmZPKy3S89O-my9RTV0QXZd0sEX4CYRCVX_SP_cJ_NHAa-aTf9Cw27Q3PzrtXxC1bG4greWDtkcE5Sg1O6jFOsstKmu8wggohjkmTlHag4zEulA-0bls1bVU7ZvzSzwxuYmk8ttg" alt="MTN MoMo" class="w-full h-full object-contain rounded-lg" data-stitch-original-src="3950799c09a672e3===../../assets/46796225f9864236a13488654b4b9adaae2680aaaa76c880508744bd17cc9ab0.jpg"></div>
+                        <span class="text-label-sm font-bold opacity-70 group-hover:opacity-100 transition-opacity">MTN MoMo</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-2 group cursor-pointer">
+                        <div class="w-16 h-16 bg-momo-airtel rounded-2xl flex items-center justify-center font-black text-white text-xl transition-transform group-hover:scale-110">airtel</div>
+                        <span class="text-label-sm font-bold opacity-70 group-hover:opacity-100 transition-opacity">Airtel Money</span>
+                    </div>
+                </div>
+                <div id="shipping-panel" class="p-8 bg-surface-container-highest/10 border border-white/10 rounded-3xl backdrop-blur-md hover:bg-surface-container-highest/20 transition-all">
+                    <h3 class="font-headline-md text-headline-md mb-6">Transparent Shipping</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center py-3 border-b border-white/10 group">
+                            <span class="font-label-lg group-hover:translate-x-2 transition-transform">Lusaka Deliveries</span>
+                            <span class="font-bold text-secondary-fixed">K35 (FREE over K1000)</span>
+                        </div>
+                        <div class="flex justify-between items-center py-3 border-b border-white/10 group">
+                            <span class="font-label-lg group-hover:translate-x-2 transition-transform">Copperbelt (Kitwe/Ndola)</span>
+                            <span class="font-bold">K60</span>
+                        </div>
+                        <div class="flex justify-between items-center py-3 group">
+                            <span class="font-label-lg group-hover:translate-x-2 transition-transform">Provinces (Nationwide)</span>
+                            <span class="font-bold">2-3 days</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="relative">
+                <div class="absolute -inset-4 bg-primary rounded-full blur-[100px] opacity-20 animate-pulse"></div>
+                <img class="relative z-10 w-full rounded-3xl shadow-2xl hover:scale-[1.02] transition-transform duration-500" data-alt="A smartphone screen displaying a successful payment confirmation interface." src="https://lh3.googleusercontent.com/aida/ALJJyrCoFn7a_EtM857wy8vOQtFbkbphi36MZWiUCNUeTKDN3sc4XgAOTDrCWUMbx-NIlJfmR_dQiqJjsshQEtz1X_VdJroTZ4sigABLykLtCYDViFVYqEGV2MELbSP5AkXbUU2qn8THMQbT-e8l1xqkpwjfj9a2VOmyYqj0_orL6bHaDoCy7DcZh2cFEXl-8EYmi9AOO3bOBu4PFuikZWm9_44dFkLxVcbK48GXYI9UGxj4w3TLzw" data-stitch-original-src="e96bbd4667aa0bdf===../../assets/80149418c039bfdc93baf82d3cf375494f9be9267df433a0b54a76bb3e529ac1.jpg">
+            </div>
+        </div>
+    </section>
+
+    <!-- Reviews -->
+    <section class="py-24 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto reveal-on-scroll">
+        <h2 class="font-headline-lg text-headline-lg text-on-background text-center mb-16">What Our Customers Say</h2>
+        <div class="grid md:grid-cols-2 gap-gutter">
+            <div class="bg-surface-container-low p-10 rounded-3xl border border-outline-variant/30 relative hover:shadow-xl hover:-translate-y-1 transition-all group">
+                <span class="material-symbols-outlined text-[60px] text-primary/10 absolute top-6 right-8 group-hover:text-primary/20 transition-colors">format_quote</span>
+                <div class="flex gap-1 text-tertiary mb-6">
+                    <span class="material-symbols-outlined" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                    <span class="material-symbols-outlined" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                    <span class="material-symbols-outlined" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                    <span class="material-symbols-outlined" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                    <span class="material-symbols-outlined" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                </div>
+                <p class="font-body-lg text-on-surface italic mb-8">&#34;Ordered a power bank in the morning and it was delivered to my office in Rhodes Park by 2 PM! The payment with MoMo was so smooth. Definitely my new go-to shop.&#34;</p>
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-full bg-primary-fixed flex items-center justify-center font-bold text-on-primary-fixed group-hover:scale-110 transition-transform">MM</div>
+                    <div class>
+                        <p class="font-bold">Mwansa M.</p>
+                        <p class="text-label-sm text-on-surface-variant">Lusaka</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-surface-container-low p-10 rounded-3xl border border-outline-variant/30 relative hover:shadow-xl hover:-translate-y-1 transition-all group">
+                <span class="material-symbols-outlined text-[60px] text-primary/10 absolute top-6 right-8 group-hover:text-primary/20 transition-colors">format_quote</span>
+                <div class="flex gap-1 text-tertiary mb-6">
+                    <span class="material-symbols-outlined" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                    <span class="material-symbols-outlined" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                    <span class="material-symbols-outlined" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                    <span class="material-symbols-outlined" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                    <span class="material-symbols-outlined" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                </div>
+                <p class="font-body-lg text-on-surface italic mb-8">&#34;Was worried about shipping to Kitwe but it arrived in perfect condition after 2 days. The customer service on WhatsApp is very responsive.&#34;</p>
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-full bg-secondary-fixed flex items-center justify-center font-bold text-on-secondary-fixed group-hover:scale-110 transition-transform">CK</div>
+                    <div>
+                        <p class="font-bold">Chileshe K.</p>
+                        <p class="text-label-sm text-on-surface-variant">Kitwe</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-surface-container-highest dark:bg-on-background border-t border-outline-variant w-full">
+        <div class="w-full px-margin-desktop py-12 flex flex-col md:flex-row justify-between gap-gutter max-w-container-max mx-auto">
+            <div class="flex-1 space-y-6">
+                <div class="text-headline-md font-headline-lg text-primary dark:text-inverse-primary">ZedCart</div>
+                <p class="text-on-surface-variant max-w-sm">
+                    © 2024 ZedCart. Reliable Zambian E-commerce. Bridging the gap between modern retail and local convenience.
+                </p>
+                
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-12 flex-[2]">
+                <div class="space-y-4">
+                    <h4 class="font-bold text-on-surface">Company</h4>
+                    <ul class="space-y-2">
+                        <li class><a class="text-label-sm text-on-surface-variant hover:text-primary transition-all" href="#">About Us</a></li>
+                        <li class><a class="text-label-sm text-on-surface-variant hover:text-primary transition-all" href="#">Terms of Service</a></li>
+                        <li class><a class="text-label-sm text-on-surface-variant hover:text-primary transition-all" href="#">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div class="space-y-4">
+                    <h4 class="font-bold text-on-surface">Support</h4>
+                    <ul class="space-y-2">
+                        <li class><a class="text-label-sm text-on-surface-variant hover:text-primary transition-all" href="#">Shipping Rates</a></li>
+                        <li class><a class="text-label-sm text-on-surface-variant hover:text-primary transition-all" href="#">Contact Us</a></li>
+                        <li class="text-label-sm text-on-surface-variant">+260 975742543</li>
+                        <li class="text-label-sm text-on-surface-variant">support@zedcart.com</li>
+                    </ul>
+                </div>
+                <div class="space-y-4 col-span-2 sm:col-span-1">
+                    <h4 class="font-bold text-on-surface">Stay Updated</h4>
+                    <p class="text-label-sm text-on-surface-variant mb-4">Get K100 off your first order!</p>
+                    <div class="flex">
+                        <input class="bg-surface rounded-l-xl border-outline-variant focus:border-primary text-label-sm p-3 w-full transition-all" placeholder="Email address" type="email">
+                        <button class="bg-primary text-white px-4 rounded-r-xl hover:bg-primary-container transition-colors">
+                            <span class="material-symbols-outlined">send</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Intersection Observer for scroll reveal animations
+        const revealCallback = (entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    // Stagger child elements if they exist
+                    const children = entry.target.querySelectorAll('.stagger-item');
+                    children.forEach((child, index) => {
+                        child.style.transitionDelay = `${(index + 1) * 100}ms`;
+                        child.classList.add('active');
+                    });
+                }
+            });
+        };
+
+        const observerOptions = {
+            threshold: 0.15,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver(revealCallback, observerOptions);
+
+        document.querySelectorAll('.reveal-on-scroll').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Top Nav Scroll Effect
+        const nav = document.getElementById('top-nav');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 20) {
+                nav.classList.add('nav-scrolled');
+            } else {
+                nav.classList.remove('nav-scrolled');
+            }
+        });
+
+        // Add stagger-item class to feature blocks for better effect
+        document.querySelectorAll('.feature-card').forEach(card => {
+            card.classList.add('reveal</script></body></html>

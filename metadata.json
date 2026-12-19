@@ -1,0 +1,6 @@
+{
+  "name": "ZedCart",
+  "description": "Zambia's trusted online marketplace for phones, home essentials, fashion, and solar power with MTN MoMo, Airtel Money, and fast Lusaka same-day delivery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #00657b;
+  --color-primary-container: #007f9b;
+  --color-primary-fixed: #b6ebff;
+  --color-primary-fixed-dim: #6ad4f6;
+  --color-on-primary: #ffffff;
+  --color-on-primary-fixed: #001f28;
+  --color-inverse-primary: #6ad4f6;
+
+  --color-secondary: #006c49;
+  --color-secondary-container: #7df6be;
+  --color-secondary-fixed: #80f9c1;
+  --color-on-secondary: #ffffff;
+  --color-on-secondary-container: #005236;
+  --color-on-secondary-fixed: #002113;
+
+  --color-tertiary: #904800;
+  --color-tertiary-container: #b55d00;
+  --color-tertiary-fixed: #ffdcc5;
+  --color-hot-deal: #c84b00;
+  --color-on-tertiary: #ffffff;
+
+  --color-momo-mtn: #ffcc00;
+  --color-momo-airtel: #e60000;
+  --color-whatsapp: #25d366;
+
+  --color-background: #faf9fd;
+  --color-surface: #faf9fd;
+  --color-surface-lowest: #ffffff;
+  --color-surface-low: #f3f2f8;
+  --color-surface-container: #ecebf3;
+  --color-surface-high: #e5e4ee;
+  --color-surface-variant: #dfdee9;
+
+  --color-on-background: #181920;
+  --color-on-surface: #181920;
+  --color-on-surface-variant: #424b50;
+  --color-outline: #667075;
+  --color-outline-variant: #c7d0d5;
+
+  --font-display: "Montserrat", system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    color: var(--color-on-surface);
+    background-color: var(--color-surface);
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+.reveal-section {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-float-gentle {
+  animation: floatGentle 4s ease-in-out infinite;
+}
+
+@keyframes drawerSlideIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-drawer-in {
+  animation: drawerSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-modal-in {
+  animation: modalPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-section {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .animate-float-gentle,
+  .animate-drawer-in,
+  .animate-modal-in {
+    animation: none;
+  }
+}
