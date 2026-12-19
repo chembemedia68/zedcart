@@ -14,7 +14,12 @@ import {
   Truck,
   X,
 } from 'lucide-react';
-import { HELP_FAQS, formatZmw } from '../data/catalog';
+import { formatZmw } from '../data/catalog';
+import {
+  DEFAULT_STOREFRONT_SETTINGS,
+  safeWhatsappHref,
+  type StorefrontSettings,
+} from '../lib/storefrontSettings';
 import type { OrderRecord, Product } from '../types/marketplace';
 import { ProductArtwork } from './ProductArtwork';
 
@@ -225,24 +230,20 @@ interface TrackOrderModalProps {
   isOpen: boolean;
   orders: OrderRecord[];
   initialOrderId?: string;
+  settings?: StorefrontSettings['trackOrder'];
   onClose: () => void;
 }
-
-const TRACK_STEPS = [
-  'Order Confirmed',
-  'Packed at Lusaka Hub',
-  'Out for Delivery',
-  'Delivered',
-];
 
 export function TrackOrderModal({
   isOpen,
   orders,
-  initialOrderId = 'ZED-1042',
+  initialOrderId,
+  settings = DEFAULT_STOREFRONT_SETTINGS.trackOrder,
   onClose,
 }: TrackOrderModalProps) {
-  const [query, setQuery] = useState(initialOrderId);
-  const [activeId, setActiveId] = useState(initialOrderId);
+  const defaultId = initialOrderId || settings.sampleOrderId;
+  const [query, setQuery] = useState(defaultId);
+  const [activeId, setActiveId] = useState(defaultId);
 
   if (!isOpen) return null;
 
@@ -267,7 +268,7 @@ export function TrackOrderModal({
       <div className="relative z-10 w-full max-w-lg bg-surface-lowest rounded-3xl p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto animate-modal-in">
         <div className="flex items-center justify-between mb-6">
           <h2 className="font-display text-xl font-bold text-on-background">
-            Track Your Order
+            {settings.heading}
           </h2>
           <button
             type="button"
@@ -286,7 +287,7 @@ export function TrackOrderModal({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Enter Order ID (e.g. ZED-1042)"
+              placeholder={settings.placeholder}
               aria-label="Order ID"
               className="w-full pl-10 pr-3 py-2.5 text-sm bg-surface-low border border-outline-variant/70 rounded-xl uppercase focus:outline-none focus:border-primary"
             />
@@ -336,7 +337,7 @@ export function TrackOrderModal({
             </div>
 
             <ol className="space-y-4">
-              {TRACK_STEPS.map((label, idx) => {
+              {settings.steps.map((label, idx) => {
                 const done = idx <= matchedOrder.statusStep;
                 return (
                   <li key={label} className="flex items-center gap-3.5">
@@ -387,7 +388,7 @@ export function TrackOrderModal({
         ) : (
           <div className="bg-surface-low rounded-2xl p-6 text-center text-sm text-on-surface-variant">
             No order found matching <strong>{activeId}</strong>. Try sample ID{' '}
-            <strong>ZED-1042</strong>.
+            <strong>{settings.sampleOrderId}</strong>.
           </div>
         )}
       </div>
@@ -397,12 +398,19 @@ export function TrackOrderModal({
 
 interface SellModalProps {
   isOpen: boolean;
+  settings?: StorefrontSettings['sell'];
   onClose: () => void;
 }
 
-export function SellModal({ isOpen, onClose }: SellModalProps) {
+export function SellModal({
+  isOpen,
+  settings = DEFAULT_STOREFRONT_SETTINGS.sell,
+  onClose,
+}: SellModalProps) {
   const [business, setBusiness] = useState('');
-  const [category, setCategory] = useState('Phones & Accessories');
+  const [category, setCategory] = useState(
+    settings.categories[0] ?? 'Phones & Accessories'
+  );
   const [phone, setPhone] = useState('+260 ');
   const [submitted, setSubmitted] = useState(false);
 
@@ -426,7 +434,7 @@ export function SellModal({ isOpen, onClose }: SellModalProps) {
       <div className="relative z-10 w-full max-w-md bg-surface-lowest rounded-3xl p-6 sm:p-8 shadow-2xl animate-modal-in">
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-display text-xl font-bold text-on-background">
-            Sell on ZedCart
+            {settings.heading}
           </h2>
           <button
             type="button"
@@ -448,7 +456,7 @@ export function SellModal({ isOpen, onClose }: SellModalProps) {
             </h3>
             <p className="text-sm text-on-surface-variant">
               Our Lusaka merchant desk will reach out to <strong>{business}</strong> on{' '}
-              <span className="tabular-nums">{phone}</span> within 1 business day.
+              <span className="tabular-nums">{phone}</span> {settings.responseNote}.
             </p>
             <button
               type="button"
@@ -465,7 +473,7 @@ export function SellModal({ isOpen, onClose }: SellModalProps) {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <p className="text-sm text-on-surface-variant">
-              Reach shoppers across Lusaka, the Copperbelt, and nationwide with integrated MoMo checkout and courier pickup.
+              {settings.description}
             </p>
 
             <div>
@@ -489,14 +497,17 @@ export function SellModal({ isOpen, onClose }: SellModalProps) {
               </label>
               <select
                 id="sell-cat"
-                value={category}
+                value={
+                  settings.categories.includes(category)
+                    ? category
+                    : (settings.categories[0] ?? '')
+                }
                 onChange={(e) => setCategory(e.target.value)}
                 className="w-full px-3.5 py-2.5 text-sm bg-surface-low border border-outline-variant/70 rounded-xl focus:outline-none focus:border-primary"
               >
-                <option>Phones &amp; Accessories</option>
-                <option>Home &amp; Kitchen</option>
-                <option>Fashion &amp; Footwear</option>
-                <option>Power &amp; Solar</option>
+                {settings.categories.map((cat) => (
+                  <option key={cat}>{cat}</option>
+                ))}
               </select>
             </div>
 
@@ -518,7 +529,7 @@ export function SellModal({ isOpen, onClose }: SellModalProps) {
               type="submit"
               className="w-full py-3 rounded-xl bg-tertiary text-white text-sm font-semibold hover:bg-tertiary-container transition-colors cursor-pointer"
             >
-              Request Merchant Onboarding
+              {settings.ctaLabel}
             </button>
           </form>
         )}
@@ -529,10 +540,15 @@ export function SellModal({ isOpen, onClose }: SellModalProps) {
 
 interface HelpModalProps {
   isOpen: boolean;
+  settings?: StorefrontSettings['help'];
   onClose: () => void;
 }
 
-export function HelpModal({ isOpen, onClose }: HelpModalProps) {
+export function HelpModal({
+  isOpen,
+  settings = DEFAULT_STOREFRONT_SETTINGS.help,
+  onClose,
+}: HelpModalProps) {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
 
   if (!isOpen) return null;
@@ -549,7 +565,7 @@ export function HelpModal({ isOpen, onClose }: HelpModalProps) {
       <div className="relative z-10 w-full max-w-lg bg-surface-lowest rounded-3xl p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto animate-modal-in">
         <div className="flex items-center justify-between mb-5">
           <h2 className="font-display text-xl font-bold text-on-background">
-            Help &amp; WhatsApp Care
+            {settings.heading}
           </h2>
           <button
             type="button"
@@ -562,11 +578,11 @@ export function HelpModal({ isOpen, onClose }: HelpModalProps) {
         </div>
 
         <div className="space-y-2.5 mb-6">
-          {HELP_FAQS.map((faq, idx) => {
+          {settings.faqs.map((faq, idx) => {
             const expanded = openIdx === idx;
             return (
               <div
-                key={faq.q}
+                key={`${faq.q}-${idx}`}
                 className="border border-outline-variant/60 rounded-2xl overflow-hidden"
               >
                 <button
@@ -598,11 +614,11 @@ export function HelpModal({ isOpen, onClose }: HelpModalProps) {
               Need direct assistance?
             </p>
             <p className="text-xs text-on-surface-variant tabular-nums">
-              +260 767486515 · support@zedcart.com
+              {settings.phone} · {settings.email}
             </p>
           </div>
           <a
-            href="https://wa.me/260767486515"
+            href={safeWhatsappHref(settings.whatsappNumber)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-whatsapp text-white text-xs font-semibold hover:opacity-90 shrink-0"

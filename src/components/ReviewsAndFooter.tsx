@@ -1,8 +1,14 @@
 import { useState, type FormEvent } from 'react';
 import { Check, MessageCircle, Send, Star } from 'lucide-react';
-import { CUSTOMER_REVIEWS } from '../data/catalog';
+import { CUSTOMER_REVIEWS, formatZmw } from '../data/catalog';
+import {
+  DEFAULT_STOREFRONT_SETTINGS,
+  type StorefrontSettings,
+} from '../lib/storefrontSettings';
 
 interface ReviewsAndFooterProps {
+  helpSettings?: StorefrontSettings['help'];
+  dealsSettings?: StorefrontSettings['deals'];
   onOpenTrackOrder: () => void;
   onOpenSell: () => void;
   onOpenHelp: () => void;
@@ -12,6 +18,8 @@ interface ReviewsAndFooterProps {
 }
 
 export function ReviewsAndFooter({
+  helpSettings = DEFAULT_STOREFRONT_SETTINGS.help,
+  dealsSettings = DEFAULT_STOREFRONT_SETTINGS.deals,
   onOpenTrackOrder,
   onOpenSell,
   onOpenHelp,
@@ -32,7 +40,7 @@ export function ReviewsAndFooter({
     }
     setEmailError('');
     setSubscribed(true);
-    onApplyPromoCode('ZED100');
+    onApplyPromoCode(dealsSettings.promoCode);
   };
 
   return (
@@ -110,7 +118,7 @@ export function ReviewsAndFooter({
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-whatsapp text-white text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
             >
               <MessageCircle className="w-4 h-4" />
-              <span>WhatsApp Care · +260 767486515</span>
+              <span>WhatsApp Care · {helpSettings.phone}</span>
             </button>
           </div>
 
@@ -186,8 +194,8 @@ export function ReviewsAndFooter({
                   Returns &amp; Help
                 </button>
               </li>
-              <li className="tabular-nums">+260 767486515</li>
-              <li>support@zedcart.com</li>
+              <li className="tabular-nums">{helpSettings.phone}</li>
+              <li>{helpSettings.email}</li>
             </ul>
           </div>
 
@@ -197,7 +205,11 @@ export function ReviewsAndFooter({
               Stay Updated
             </h4>
             <p className="text-sm text-on-surface-variant">
-              Subscribe to unlock <strong className="text-on-surface">K100 off</strong> your first order.
+              Subscribe to unlock{' '}
+              <strong className="text-on-surface">
+                {formatZmw(dealsSettings.promoDiscount)} off
+              </strong>{' '}
+              your first order.
             </p>
 
             {subscribed ? (
@@ -206,7 +218,8 @@ export function ReviewsAndFooter({
                 <div className="text-xs leading-relaxed">
                   <p className="font-bold">Promo code unlocked and applied!</p>
                   <p className="mt-0.5">
-                    Use <span className="font-mono font-bold">ZED100</span> at checkout to save K100.
+                    Use <span className="font-mono font-bold">{dealsSettings.promoCode}</span> at
+                    checkout to save {formatZmw(dealsSettings.promoDiscount)}.
                   </p>
                 </div>
               </div>

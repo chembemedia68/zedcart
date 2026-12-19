@@ -1,13 +1,22 @@
 import { ChevronRight } from 'lucide-react';
-import { CATEGORIES } from '../data/catalog';
+import {
+  DEFAULT_STOREFRONT_SETTINGS,
+  safeImageUrl,
+  type StorefrontSettings,
+} from '../lib/storefrontSettings';
 import type { CategoryId } from '../types/marketplace';
 
 interface CategoryBentoProps {
   onSelectCategory: (category: CategoryId) => void;
+  settings?: StorefrontSettings['categories'];
 }
 
-export function CategoryBento({ onSelectCategory }: CategoryBentoProps) {
-  const [phones, home, fashion, solar] = CATEGORIES;
+export function CategoryBento({
+  onSelectCategory,
+  settings = DEFAULT_STOREFRONT_SETTINGS.categories,
+}: CategoryBentoProps) {
+  const [phones, home, fashion, solar] = settings.items;
+  const fallbackItems = DEFAULT_STOREFRONT_SETTINGS.categories.items;
 
   return (
     <section
@@ -17,10 +26,10 @@ export function CategoryBento({ onSelectCategory }: CategoryBentoProps) {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
         <div>
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-on-background mb-1.5">
-            Shop by Category
+            {settings.heading}
           </h2>
           <p className="text-on-surface-variant text-sm sm:text-base">
-            Curated essentials built for the modern Zambian lifestyle.
+            {settings.subtitle}
           </p>
         </div>
         <button
@@ -41,7 +50,7 @@ export function CategoryBento({ onSelectCategory }: CategoryBentoProps) {
           className="sm:col-span-2 lg:row-span-2 relative min-h-[290px] rounded-3xl overflow-hidden text-left group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <img
-            src={phones.image}
+            src={safeImageUrl(phones.image, fallbackItems[0].image)}
             alt={phones.title}
             referrerPolicy="no-referrer"
             className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -68,7 +77,7 @@ export function CategoryBento({ onSelectCategory }: CategoryBentoProps) {
           className="sm:col-span-2 relative min-h-[230px] rounded-3xl overflow-hidden text-left group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <img
-            src={home.image}
+            src={safeImageUrl(home.image, fallbackItems[1].image)}
             alt={home.title}
             referrerPolicy="no-referrer"
             className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -89,7 +98,7 @@ export function CategoryBento({ onSelectCategory }: CategoryBentoProps) {
           className="relative min-h-[230px] rounded-3xl overflow-hidden text-left group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <img
-            src={fashion.image}
+            src={safeImageUrl(fashion.image, fallbackItems[2].image)}
             alt={fashion.title}
             referrerPolicy="no-referrer"
             className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
@@ -99,7 +108,7 @@ export function CategoryBento({ onSelectCategory }: CategoryBentoProps) {
             <h3 className="font-display text-lg font-bold text-white mb-0.5">
               {fashion.title}
             </h3>
-            <p className="text-xs text-white/80">Explore collection</p>
+            <p className="text-xs text-white/80">{fashion.subtitle}</p>
           </div>
         </button>
 
@@ -110,7 +119,7 @@ export function CategoryBento({ onSelectCategory }: CategoryBentoProps) {
           className="relative min-h-[230px] rounded-3xl overflow-hidden text-left group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <img
-            src={solar.image}
+            src={safeImageUrl(solar.image, fallbackItems[3].image)}
             alt={solar.title}
             referrerPolicy="no-referrer"
             className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -120,7 +129,7 @@ export function CategoryBento({ onSelectCategory }: CategoryBentoProps) {
             <h3 className="font-display text-lg font-bold text-white mb-0.5">
               {solar.title}
             </h3>
-            <p className="text-xs text-white/80">Lighting &amp; backup kits</p>
+            <p className="text-xs text-white/80">{solar.subtitle}</p>
           </div>
         </button>
       </div>

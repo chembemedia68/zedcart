@@ -16,8 +16,18 @@ import {
   Truck,
   X,
 } from 'lucide-react';
+import {
+  AdminStorefrontEditor,
+  STOREFRONT_ROW_ITEMS,
+  type StorefrontSectionKey,
+} from '../components/AdminStorefrontEditor';
 import { ProductArtwork } from '../components/ProductArtwork';
 import { formatZmw } from '../data/catalog';
+import {
+  DEFAULT_STOREFRONT_SETTINGS,
+  loadStorefrontSettings,
+  type StorefrontSettings,
+} from '../lib/storefrontSettings';
 import {
   CATEGORY_LABELS,
   ORDER_STATUS_STEPS,
@@ -42,12 +52,14 @@ import type { CategoryId, OrderRecord, Product } from '../types/marketplace';
 
 interface AdminPageProps {
   catalogProducts: Product[];
+  storefrontSettings?: StorefrontSettings;
+  onStorefrontSettingsSaved?: (next: StorefrontSettings) => void;
   onProductsChanged: (dbProducts: Product[]) => void;
   onNavigate: (path: '/' | '/login' | '/signup' | '/profile' | '/admin' | '/admin/login') => void;
   onSignOut: () => void;
 }
 
-type AdminTab = 'products' | 'prices' | 'orders';
+type AdminTab = 'products' | 'prices' | 'orders' | 'storefront';
 
 interface ProductFormState {
   editingId: string | null;
@@ -93,6 +105,8 @@ function formatPaymentLabel(method: OrderRecord['paymentMethod']): string {
 
 export function Admin({
   catalogProducts,
+  storefrontSettings: storefrontSettingsProp,
+  onStorefrontSettingsSaved,
   onProductsChanged,
   onNavigate,
   onSignOut,
@@ -101,6 +115,16 @@ export function Admin({
   const [adminUserId, setAdminUserId] = useState<string | null>(null);
   const [adminEmail, setAdminEmail] = useState<string>('');
   const [activeTab, setActiveTab] = useState<AdminTab>('products');
+  const [storefrontSection, setStorefrontSection] = useState<StorefrontSectionKey>('categories');
+  const [localStorefrontSettings, setLocalStorefrontSettings] = useState<StorefrontSettings>(
+    storefrontSettingsProp ?? DEFAULT_STOREFRONT_SETTINGS
+  );
+
+  useEffect(() => {
+    if (storefrontSettingsProp) {
+      setLocalStorefrontSettings(storefrontSettingsProp);
+    }
+  }, [storefrontSettingsProp]);
 
   const [dbProducts, setDbProducts] = useState<Product[]>([]);
   const [orders, setOrders] = useState<OrderRecord[]>([]);
@@ -145,9 +169,10 @@ export function Admin({
       setLoadingData(true);
       setDataError('');
       try {
-        const [productsRes, ordersRes] = await Promise.allSettled([
+        const [productsRes, ordersRes, settingsRes] = await Promise.allSettled([
           loadDbProducts(userId),
           loadAllOrders(),
+          loadStorefrontSettings(),
         ]);
 
         const errs: string[] = [];
@@ -164,6 +189,11 @@ export function Admin({
           errs.push('Run supabase/admin_setup.sql to enable admin order tracking.');
         }
 
+        if (settingsRes.status === 'fulfilled') {
+          setLocalStorefrontSettings(settingsRes.value);
+          onStorefrontSettingsSaved?.(settingsRes.value);
+        }
+
         if (errs.length > 0) {
           setDataError(errs.join(' '));
         }
@@ -171,7 +201,7 @@ export function Admin({
         setLoadingData(false);
       }
     },
-    [onProductsChanged]
+    [onProductsChanged, onStorefrontSettingsSaved]
   );
 
   // Auth & Admin Role Check
@@ -715,7 +745,7 @@ ON CONFLICT DO NOTHING;`}
               ZedCart Admin
             </h1>
             <p className="text-sm text-on-surface-variant mt-1">
-              Upload products and photos, check and update Kwacha prices, and track customer orders.
+              Manage products, Kwacha prices, customer orders, and storefront sections.
             </p>
           </div>
           {statusNotice && (
@@ -778,37 +808,76 @@ ON CONFLICT DO NOTHING;`}
           </div>
         </section>
 
-        {/* Tabs */}
-        <div
-          role="tablist"
-          aria-label="Admin sections"
-          className="flex flex-wrap items-center gap-1.5 p-1 bg-surface-container rounded-xl w-fit"
-        >
-          {[
-            { id: 'products' as AdminTab, label: `Products (${allProducts.length})`, icon: Package },
-            { id: 'prices' as AdminTab, label: 'Price Check', icon: BadgeDollarSign },
-            { id: 'orders' as AdminTab, label: `Orders (${orders.length})`, icon: Truck },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  active
-                    ? 'bg-surface-lowest text-primary shadow-sm'
-                    : 'text-on-surface-variant hover:text-on-surface'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
+        {/* Tabs & Storefront Sections Row */}
+        <div className="space-y-3">
+          <div
+            role="tablist"
+            aria-label="Admin sections"
+            className="flex flex-wrap items-center gap-1.5 p-1 bg-surface-container rounded-xl w-fit"
+          >
+            {[
+              { id: 'products' as AdminTab, label: `Products (${allProducts.length})`, icon: Package },
+              { id: 'prices' as AdminTab, label: 'Price Check', icon: BadgeDollarSign },
+              { id: 'orders' as AdminTab, label: `Orders (${orders.length})`, icon: Truck },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    active
+                      ? 'bg-surface-lowest text-primary shadow-sm'
+                      : 'text-on-surface-variant hover:text-on-surface'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Dedicated Storefront Editing Row: Categories · Deals · Track Order · Sell · Help */}
+          <div className="flex flex-wrap items-center gap-2 bg-surface-lowest border border-outline-variant/50 rounded-2xl px-3 py-2">
+            <span className="text-xs font-semibold text-outline px-1.5 whitespace-nowrap">
+              Edit Storefront:
+            </span>
+            <div
+              role="tablist"
+              aria-label="Edit storefront sections"
+              className="flex flex-wrap items-center gap-1.5"
+            >
+              {STOREFRONT_ROW_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const active = activeTab === 'storefront' && storefrontSection === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => {
+                      setStorefrontSection(item.id);
+                      setActiveTab('storefront');
+                    }}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      active
+                        ? 'bg-primary text-white shadow-sm'
+                        : 'text-on-surface-variant hover:bg-surface-low hover:text-primary'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
         {/* TAB 1: PRODUCTS & PHOTO UPLOADS */}
@@ -1577,6 +1646,20 @@ ON CONFLICT DO NOTHING;`}
               </div>
             )}
           </section>
+        )}
+        {/* TAB 4: EDIT STOREFRONT (Categories, Deals, Track Order, Sell, Help) */}
+        {activeTab === 'storefront' && adminUserId && (
+          <AdminStorefrontEditor
+            section={storefrontSection}
+            userId={adminUserId}
+            settings={localStorefrontSettings}
+            onSelectSection={setStorefrontSection}
+            onSettingsSaved={(next) => {
+              setLocalStorefrontSettings(next);
+              onStorefrontSettingsSaved?.(next);
+            }}
+            onNotice={showNotice}
+          />
         )}
       </main>
     </div>

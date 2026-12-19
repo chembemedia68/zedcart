@@ -1,6 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Check, Heart, Scale, Search, ShoppingCart, Star, X } from 'lucide-react';
 import { formatZmw } from '../data/catalog';
+import {
+  DEFAULT_STOREFRONT_SETTINGS,
+  type StorefrontSettings,
+} from '../lib/storefrontSettings';
 import type { CategoryId, Product } from '../types/marketplace';
 import { ProductArtwork } from './ProductArtwork';
 
@@ -10,6 +14,7 @@ interface CatalogSectionProps {
   searchQuery: string;
   wishlistIds: string[];
   compareIds: string[];
+  dealsSettings?: StorefrontSettings['deals'];
   onCategoryChange: (cat: CategoryId) => void;
   onSearchChange: (q: string) => void;
   onToggleWishlist: (productId: string) => void;
@@ -36,6 +41,7 @@ export function CatalogSection({
   searchQuery,
   wishlistIds,
   compareIds,
+  dealsSettings = DEFAULT_STOREFRONT_SETTINGS.deals,
   onCategoryChange,
   onSearchChange,
   onToggleWishlist,
@@ -82,10 +88,10 @@ export function CatalogSection({
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
         <div>
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-on-background mb-1.5">
-            Hot Deals &amp; Catalog
+            {dealsSettings.heading}
           </h2>
           <p className="text-on-surface-variant text-sm sm:text-base">
-            Genuine products stocked locally in Lusaka with transparent Kwacha pricing.
+            {dealsSettings.subtitle}
           </p>
         </div>
 
@@ -165,7 +171,7 @@ export function CatalogSection({
                 : 'bg-surface-lowest text-on-surface-variant border-outline-variant/70 hover:border-hot-deal hover:text-hot-deal'
             }`}
           >
-            {dealsOnly ? 'Showing Deals Only' : 'Filter Deals Only'}
+            {dealsOnly ? dealsSettings.activeFilterLabel : dealsSettings.filterLabel}
           </button>
 
           {compareIds.length >= 2 && (

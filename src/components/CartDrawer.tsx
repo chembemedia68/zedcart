@@ -27,6 +27,7 @@ interface CartDrawerProps {
   selectedZone: ShippingZoneId;
   promoCode: string;
   customerProfile?: CustomerProfile;
+  promoConfig?: { code: string; discount: number; minOrder: number };
   onClose: () => void;
   onUpdateQty: (productId: string, variantLabel: string, delta: number) => void;
   onRemoveItem: (productId: string, variantLabel: string) => void;
@@ -43,6 +44,7 @@ export function CartDrawer({
   selectedZone,
   promoCode,
   customerProfile,
+  promoConfig = { code: 'ZED100', discount: 100, minOrder: 300 },
   onClose,
   onUpdateQty,
   onRemoveItem,
@@ -96,7 +98,11 @@ export function CartDrawer({
     (sum, entry) => sum + entry.item.unitPrice * entry.item.quantity,
     0
   );
-  const discount = promoCode.trim().toUpperCase() === 'ZED100' && subtotal >= 300 ? 100 : 0;
+  const activePromoCode = promoConfig.code.trim().toUpperCase() || 'ZED100';
+  const discount =
+    promoCode.trim().toUpperCase() === activePromoCode && subtotal >= promoConfig.minOrder
+      ? promoConfig.discount
+      : 0;
   const freeLusaka = selectedZone === 'lusaka' && subtotal >= 1000;
   const shippingFee = enriched.length === 0 ? 0 : freeLusaka ? 0 : zone.cost;
   const total = Math.max(0, subtotal - discount + shippingFee);
@@ -111,14 +117,16 @@ export function CartDrawer({
   const handleApplyPromo = (e: FormEvent) => {
     e.preventDefault();
     const cleaned = promoInput.trim().toUpperCase();
-    if (cleaned === 'ZED100') {
-      onPromoChange('ZED100');
-      setPromoMessage('K100 discount applied (orders K300+).');
+    if (cleaned === activePromoCode) {
+      onPromoChange(activePromoCode);
+      setPromoMessage(
+        `${formatZmw(promoConfig.discount)} discount applied (orders ${formatZmw(promoConfig.minOrder)}+).`
+      );
     } else if (!cleaned) {
       onPromoChange('');
       setPromoMessage('');
     } else {
-      setPromoMessage('Invalid code. Try ZED100 for K100 off.');
+      setPromoMessage(`Invalid code. Try ${activePromoCode} for ${formatZmw(promoConfig.discount)} off.`);
     }
   };
 
@@ -355,7 +363,7 @@ export function CartDrawer({
                       htmlFor="promo-code"
                       className="block text-xs font-semibold text-on-surface-variant mb-1.5"
                     >
-                      Promo Code (Try ZED100)
+                      Promo Code (Try {activePromoCode})
                     </label>
                     <div className="flex gap-2">
                       <input
@@ -363,7 +371,7 @@ export function CartDrawer({
                         type="text"
                         value={promoInput}
                         onChange={(e) => setPromoInput(e.target.value)}
-                        placeholder="ZED100"
+                        placeholder={activePromoCode}
                         className="flex-1 px-3 py-2 text-sm bg-surface-low border border-outline-variant/60 rounded-xl uppercase focus:outline-none focus:border-primary"
                       />
                       <button
@@ -389,7 +397,7 @@ export function CartDrawer({
                   </div>
                   {discount > 0 && (
                     <div className="flex justify-between text-sm text-secondary font-medium tabular-nums">
-                      <span>Promo (ZED100)</span>
+                      <span>Promo ({activePromoCode})</span>
                       <span>-{formatZmw(discount)}</span>
                     </div>
                   )}

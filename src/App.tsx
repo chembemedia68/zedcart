@@ -15,6 +15,11 @@ import {
 import { ReviewsAndFooter } from './components/ReviewsAndFooter';
 import { TrustAndMomoSection } from './components/TrustAndMomoSection';
 import { PRODUCTS, SAMPLE_ORDERS } from './data/catalog';
+import {
+  DEFAULT_STOREFRONT_SETTINGS,
+  loadStorefrontSettings,
+  type StorefrontSettings,
+} from './lib/storefrontSettings';
 import { checkIsAdmin, loadDbProducts } from './lib/supabaseAdmin';
 import {
   addCompareItem,
@@ -120,6 +125,9 @@ export default function App() {
   const [authUser, setAuthUser] = useState<AuthUserSummary | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [dbProducts, setDbProducts] = useState<Product[]>([]);
+  const [storefrontSettings, setStorefrontSettings] = useState<StorefrontSettings>(
+    DEFAULT_STOREFRONT_SETTINGS
+  );
   const [signupPrefillEmail, setSignupPrefillEmail] = useState('');
   const [signupSuccessMessage, setSignupSuccessMessage] = useState('');
   const [adminPrefillEmail, setAdminPrefillEmail] = useState('');
@@ -216,6 +224,21 @@ export default function App() {
     const onPopState = () => setRoute(getInitialRoute());
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  // Load storefront section settings (Categories, Deals, Track Order, Sell, Help)
+  useEffect(() => {
+    let active = true;
+    loadStorefrontSettings()
+      .then((next) => {
+        if (active) setStorefrontSettings(next);
+      })
+      .catch(() => {
+        // Fallback to default storefront settings
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Track Supabase Auth session and load user-owned database records
@@ -555,7 +578,7 @@ export default function App() {
     }
   };
 
-  const handleOpenTrack = (orderId = 'ZED-1042') => {
+  const handleOpenTrack = (orderId = storefrontSettings.trackOrder.sampleOrderId || 'ZED-1042') => {
     setTrackInitialId(orderId);
     setTrackOpen(true);
   };
@@ -679,6 +702,7 @@ export default function App() {
           isOpen={trackOpen}
           orders={orders}
           initialOrderId={trackInitialId}
+          settings={storefrontSettings.trackOrder}
           onClose={() => setTrackOpen(false)}
         />
         {toast && (
@@ -727,6 +751,8 @@ export default function App() {
     return (
       <Admin
         catalogProducts={PRODUCTS}
+        storefrontSettings={storefrontSettings}
+        onStorefrontSettingsSaved={setStorefrontSettings}
         onProductsChanged={setDbProducts}
         onNavigate={navigate}
         onSignOut={async () => {
@@ -761,7 +787,10 @@ export default function App() {
           onViewDeals={() => handleSelectCategory('all')}
         />
 
-        <CategoryBento onSelectCategory={handleSelectCategory} />
+        <CategoryBento
+          settings={storefrontSettings.categories}
+          onSelectCategory={handleSelectCategory}
+        />
 
         <CatalogSection
           products={storeProducts}
@@ -769,6 +798,7 @@ export default function App() {
           searchQuery={searchQuery}
           wishlistIds={wishlistIds}
           compareIds={compareIds}
+          dealsSettings={storefrontSettings.deals}
           onCategoryChange={setSelectedCategory}
           onSearchChange={setSearchQuery}
           onToggleWishlist={handleToggleWishlist}
@@ -790,7 +820,11 @@ export default function App() {
         />
 
         <ReviewsAndFooter
-          onOpenTrackOrder={() => handleOpenTrack(orders[0]?.id ?? 'ZED-1042')}
+          helpSettings={storefrontSettings.help}
+          dealsSettings={storefrontSettings.deals}
+          onOpenTrackOrder={() =>
+            handleOpenTrack(orders[0]?.id ?? storefrontSettings.trackOrder.sampleOrderId)
+          }
           onOpenSell={() => setSellOpen(true)}
           onOpenHelp={() => setHelpOpen(true)}
           onOpenAdminLogin={() => navigate('/admin/login')}
@@ -809,6 +843,11 @@ export default function App() {
         products={storeProducts}
         selectedZone={selectedZone}
         promoCode={promoCode}
+        promoConfig={{
+          code: storefrontSettings.deals.promoCode,
+          discount: storefrontSettings.deals.promoDiscount,
+          minOrder: storefrontSettings.deals.promoMinOrder,
+        }}
         customerProfile={authUser ? customerProfile : undefined}
         onClose={() => setCartOpen(false)}
         onUpdateQty={handleUpdateQty}
@@ -864,12 +903,21 @@ export default function App() {
         isOpen={trackOpen}
         orders={orders}
         initialOrderId={trackInitialId}
+        settings={storefrontSettings.trackOrder}
         onClose={() => setTrackOpen(false)}
       />
 
-      <SellModal isOpen={sellOpen} onClose={() => setSellOpen(false)} />
+      <SellModal
+        isOpen={sellOpen}
+        settings={storefrontSettings.sell}
+        onClose={() => setSellOpen(false)}
+      />
 
-      <HelpModal isOpen={helpOpen} onClose={() => setHelpOpen(false)} />
+      <HelpModal
+        isOpen={helpOpen}
+        settings={storefrontSettings.help}
+        onClose={() => setHelpOpen(false)}
+      />
 
       {/* Subtle Toast Confirmation */}
       {toast && (

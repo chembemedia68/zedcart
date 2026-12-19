@@ -188,3 +188,39 @@ DROP POLICY IF EXISTS "Admins can delete product images" ON storage.objects;
 CREATE POLICY "Admins can delete product images"
   ON storage.objects FOR DELETE TO authenticated
   USING (bucket_id = 'product-images' AND public.is_admin());
+
+-- 7. Storefront Content Settings (Categories, Deals, Track Order, Sell, Help)
+CREATE TABLE IF NOT EXISTS public.site_settings (
+  key TEXT PRIMARY KEY CHECK (char_length(key) BETWEEN 1 AND 60),
+  value JSONB NOT NULL DEFAULT '{}'::jsonb,
+  updated_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+DROP TRIGGER IF EXISTS set_site_settings_updated_at ON public.site_settings;
+CREATE TRIGGER set_site_settings_updated_at
+  BEFORE UPDATE ON public.site_settings
+  FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
+
+ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Anyone can view site settings" ON public.site_settings;
+CREATE POLICY "Anyone can view site settings"
+  ON public.site_settings FOR SELECT TO anon, authenticated
+  USING (TRUE);
+
+DROP POLICY IF EXISTS "Admins can insert site settings" ON public.site_settings;
+CREATE POLICY "Admins can insert site settings"
+  ON public.site_settings FOR INSERT TO authenticated
+  WITH CHECK (public.is_admin());
+
+DROP POLICY IF EXISTS "Admins can update site settings" ON public.site_settings;
+CREATE POLICY "Admins can update site settings"
+  ON public.site_settings FOR UPDATE TO authenticated
+  USING (public.is_admin())
+  WITH CHECK (public.is_admin());
+
+DROP POLICY IF EXISTS "Admins can delete site settings" ON public.site_settings;
+CREATE POLICY "Admins can delete site settings"
+  ON public.site_settings FOR DELETE TO authenticated
+  USING (public.is_admin());
