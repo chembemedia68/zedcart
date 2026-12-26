@@ -42,7 +42,7 @@ export function Header({
   }, []);
 
   const navItemClass =
-    'text-sm font-medium text-on-surface-variant hover:text-primary transition-colors duration-150 whitespace-nowrap shrink-0 underline-offset-8 hover:underline cursor-pointer';
+    'relative text-sm font-medium text-on-surface-variant hover:text-on-background transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer py-1 after:absolute after:left-0 after:right-0 after:bottom-0 after:h-[1.5px] after:bg-primary after:scale-x-0 hover:after:scale-x-100 after:origin-left after:transition-transform after:duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary rounded-sm';
 
   const handleMobileAction = (fn: () => void) => {
     setMobileOpen(false);
@@ -51,25 +51,25 @@ export function Header({
 
   return (
     <header
-      className={`sticky top-0 z-40 w-full transition-colors duration-200 border-b ${
+      className={`sticky top-0 z-40 w-full transition-all duration-200 border-b ${
         scrolled
-          ? 'bg-surface/95 backdrop-blur-md border-outline-variant/60'
-          : 'bg-surface border-outline-variant/30'
+          ? 'bg-surface-lowest/95 backdrop-blur-md border-outline-variant/70 shadow-[0_1px_12px_rgba(17,24,28,0.04)]'
+          : 'bg-surface border-outline-variant/40'
       }`}
     >
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-8">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-6 lg:gap-8">
         {/* Zone 1: Single-line Brand Wordmark */}
         <a
           href="#top"
-          className="font-display text-2xl font-bold tracking-tight text-primary whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary rounded"
+          className="font-display text-[1.35rem] font-extrabold tracking-[-0.03em] text-primary whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary rounded"
         >
           ZedCart
         </a>
 
-        {/* Zone 2: 5 Concise Single-Line Navigation Links */}
+        {/* Zone 2: Concise Single-Line Navigation Links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-7"
+          className="hidden md:flex items-center gap-5 lg:gap-7"
         >
           <button
             type="button"
@@ -106,13 +106,14 @@ export function Header({
           >
             Help
           </button>
+          <span className="h-4 w-px bg-outline-variant/70 hidden lg:block" aria-hidden="true" />
           {userEmail ? (
             <>
               {isAdmin && onOpenAdmin && (
                 <button
                   type="button"
                   onClick={onOpenAdmin}
-                  className={`${navItemClass} text-secondary font-semibold`}
+                  className={`${navItemClass} text-secondary hover:text-secondary font-semibold after:bg-secondary`}
                 >
                   Admin
                 </button>
@@ -121,7 +122,7 @@ export function Header({
                 type="button"
                 onClick={onOpenProfile}
                 title={`View profile (${userEmail})`}
-                className={`${navItemClass} text-primary font-semibold`}
+                className={`${navItemClass} text-primary hover:text-primary font-semibold`}
               >
                 Profile
               </button>
@@ -130,7 +131,7 @@ export function Header({
             <button
               type="button"
               onClick={onOpenAuth}
-              className={navItemClass}
+              className={`${navItemClass} text-primary hover:text-primary font-semibold`}
             >
               Sign In
             </button>
@@ -143,12 +144,12 @@ export function Header({
             type="button"
             onClick={onOpenCart}
             aria-label={`Open shopping cart with ${cartCount} items`}
-            className="inline-flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-primary-container active:scale-[0.98] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="inline-flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-primary-container active:scale-[0.98] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <ShoppingBag className="w-4 h-4" strokeWidth={2} />
             <span>Cart</span>
-            <span className="tabular-nums text-primary-fixed font-bold">
-              ({cartCount})
+            <span className="tabular-nums text-primary-fixed font-bold text-xs pl-1 border-l border-white/25">
+              {cartCount}
             </span>
           </button>
 
@@ -157,7 +158,7 @@ export function Header({
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
+            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>

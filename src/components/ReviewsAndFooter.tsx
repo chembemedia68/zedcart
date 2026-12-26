@@ -46,37 +46,39 @@ export function ReviewsAndFooter({
   return (
     <>
       {/* Customer Reviews */}
-      <section className="py-16 md:py-24 px-4 sm:px-8 max-w-[1280px] mx-auto reveal-section">
-        <div className="text-center max-w-xl mx-auto mb-12">
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-on-background mb-2">
-            What Our Customers Say
-          </h2>
-          <p className="text-sm sm:text-base text-on-surface-variant">
-            Verified deliveries across Lusaka and the Copperbelt.
-          </p>
+      <section className="py-16 md:py-22 px-4 sm:px-8 max-w-[1280px] mx-auto reveal-section">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-on-background mb-1.5">
+              What Our Customers Say
+            </h2>
+            <p className="text-sm sm:text-base text-on-surface-variant">
+              Verified deliveries across Lusaka and the Copperbelt.
+            </p>
+          </div>
         </div>
 
         <div className="grid md:grid-cols-2 gap-6">
           {CUSTOMER_REVIEWS.map((review) => (
             <figure
               key={review.id}
-              className="bg-surface-low rounded-3xl border border-outline-variant/45 p-8 sm:p-10 flex flex-col justify-between gap-6"
+              className="bg-surface-lowest rounded-[24px] border border-outline-variant/55 p-8 flex flex-col justify-between gap-6"
             >
               <div>
-                <div className="flex items-center gap-1 text-tertiary mb-5" aria-label="5 out of 5 stars">
+                <div className="flex items-center gap-0.5 text-tertiary mb-5" aria-label="5 out of 5 stars">
                   {Array.from({ length: 5 }).map((_, idx) => (
                     <Star key={idx} className="w-4 h-4 fill-current" />
                   ))}
                 </div>
-                <blockquote className="text-base sm:text-lg text-on-surface leading-relaxed">
+                <blockquote className="text-base sm:text-[1.0625rem] text-on-background leading-relaxed">
                   &ldquo;{review.quote}&rdquo;
                 </blockquote>
               </div>
 
-              <figcaption className="flex items-center justify-between gap-4 pt-4 border-t border-outline-variant/40">
+              <figcaption className="flex items-center justify-between gap-4 pt-5 border-t border-outline-variant/40">
                 <div className="flex items-center gap-3.5">
                   <div
-                    className={`w-11 h-11 rounded-full font-display font-bold text-sm flex items-center justify-center shrink-0 ${review.avatarClass}`}
+                    className={`w-10 h-10 rounded-full font-display font-bold text-xs flex items-center justify-center shrink-0 ${review.avatarClass}`}
                   >
                     {review.initials}
                   </div>
@@ -89,7 +91,7 @@ export function ReviewsAndFooter({
                     </p>
                   </div>
                 </div>
-                <span className="text-xs text-outline hidden sm:inline">
+                <span className="text-xs text-outline hidden sm:inline text-right">
                   {review.purchase}
                 </span>
               </figcaption>
@@ -99,13 +101,13 @@ export function ReviewsAndFooter({
       </section>
 
       {/* Footer */}
-      <footer className="bg-surface-container border-t border-outline-variant/60">
+      <footer className="bg-surface-lowest border-t border-outline-variant/60">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-8 py-14 grid grid-cols-1 md:grid-cols-12 gap-10">
           {/* Brand Column */}
           <div className="md:col-span-4 space-y-4">
             <a
               href="#top"
-              className="font-display text-2xl font-bold text-primary inline-block"
+              className="font-display text-2xl font-extrabold tracking-[-0.03em] text-primary inline-block"
             >
               ZedCart
             </a>

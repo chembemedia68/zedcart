@@ -26,19 +26,19 @@
   --color-momo-airtel: #e60000;
   --color-whatsapp: #25d366;
 
-  --color-background: #faf9fd;
-  --color-surface: #faf9fd;
+  --color-background: #f7f8fa;
+  --color-surface: #f7f8fa;
   --color-surface-lowest: #ffffff;
-  --color-surface-low: #f3f2f8;
-  --color-surface-container: #ecebf3;
-  --color-surface-high: #e5e4ee;
-  --color-surface-variant: #dfdee9;
+  --color-surface-low: #f0f2f5;
+  --color-surface-container: #e8ecf0;
+  --color-surface-high: #dfe4ea;
+  --color-surface-variant: #d5dce3;
 
-  --color-on-background: #181920;
-  --color-on-surface: #181920;
-  --color-on-surface-variant: #424b50;
-  --color-outline: #667075;
-  --color-outline-variant: #c7d0d5;
+  --color-on-background: #11181c;
+  --color-on-surface: #11181c;
+  --color-on-surface-variant: #445058;
+  --color-outline: #616d75;
+  --color-outline-variant: #cdd5dc;
 
   --font-display: "Montserrat", system-ui, sans-serif;
   --font-body: "Plus Jakarta Sans", system-ui, sans-serif;
@@ -50,6 +50,13 @@
     color: var(--color-on-surface);
     background-color: var(--color-surface);
     overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: #b6ebff;
+    color: #001f28;
   }
 
   h1, h2, h3, h4 {
@@ -58,29 +65,22 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 .reveal-section {
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(16px);
+  transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .reveal-section.is-visible {
   opacity: 1;
   transform: translateY(0);
-}
-
-@keyframes floatGentle {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
-}
-
-.animate-float-gentle {
-  animation: floatGentle 4s ease-in-out infinite;
 }
 
 @keyframes drawerSlideIn {
@@ -93,7 +93,7 @@
 }
 
 .animate-drawer-in {
-  animation: drawerSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: drawerSlideIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes modalPopIn {
@@ -108,7 +108,7 @@
 }
 
 .animate-modal-in {
-  animation: modalPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: modalPopIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -117,7 +117,6 @@
     transform: none;
     transition: none;
   }
-  .animate-float-gentle,
   .animate-drawer-in,
   .animate-modal-in {
     animation: none;

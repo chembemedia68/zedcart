@@ -196,7 +196,7 @@ export function CatalogSection({
 
       {/* Product Grid */}
       {filteredProducts.length === 0 ? (
-        <div className="bg-surface-lowest border border-outline-variant/50 rounded-3xl p-12 text-center">
+        <div className="bg-surface-lowest border border-outline-variant/60 rounded-3xl p-12 text-center">
           <p className="font-display text-lg font-semibold text-on-surface mb-2">
             No products matched your filter
           </p>
@@ -225,7 +225,7 @@ export function CatalogSection({
             return (
               <article
                 key={product.id}
-                className="bg-surface-lowest rounded-3xl border border-outline-variant/45 overflow-hidden flex flex-col transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+                className="bg-surface-lowest rounded-[22px] overflow-hidden flex flex-col border border-outline-variant/45 transition-all duration-200 hover:-translate-y-0.5 hover:border-outline-variant/80 hover:shadow-[0_14px_34px_rgba(17,24,28,0.08)]"
               >
                 <button
                   type="button"
@@ -234,19 +234,21 @@ export function CatalogSection({
                 >
                   <ProductArtwork
                     product={product}
-                    className="transition-transform duration-500 group-hover:scale-105"
+                    className="transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                   />
                   {product.badgeText && (
-                    <span className="absolute top-3.5 left-3.5 bg-surface-lowest/95 text-hot-deal px-2.5 py-1 rounded-lg text-xs font-semibold shadow-sm">
+                    <span className="absolute top-3.5 left-3.5 bg-surface-lowest/95 backdrop-blur-sm text-hot-deal px-2.5 py-1 rounded-lg text-[11px] font-bold tracking-tight shadow-sm">
                       {product.badgeText}
                     </span>
                   )}
                 </button>
 
                 <div className="p-5 flex-1 flex flex-col">
-                  <div className="flex items-center justify-between gap-2 text-xs text-outline mb-1.5">
-                    <span className="font-semibold text-on-surface-variant">
-                      {product.brand}
+                  <div className="flex items-center justify-between gap-2 text-xs text-outline mb-2">
+                    <span className="truncate font-medium text-on-surface-variant">
+                      <span>{product.brand}</span>
+                      <span aria-hidden="true" className="mx-1.5 text-outline-variant">·</span>
+                      <span className="text-outline font-normal">{product.categoryLabel}</span>
                     </span>
                     <button
                       type="button"
@@ -257,10 +259,10 @@ export function CatalogSection({
                       }
                       title="View reviews or rate this product"
                       aria-label={`Rated ${product.rating.toFixed(1)} out of 5 from ${product.reviewCount} reviews — click to read or add a review`}
-                      className="inline-flex items-center gap-1 tabular-nums text-on-surface-variant hover:text-primary transition-colors cursor-pointer rounded-md px-1.5 py-0.5 -mr-1.5 hover:bg-surface-low"
+                      className="inline-flex items-center gap-1 tabular-nums text-on-surface-variant hover:text-primary transition-colors cursor-pointer rounded-lg px-1.5 py-0.5 -mr-1.5 hover:bg-surface-low shrink-0 whitespace-nowrap"
                     >
                       <Star className="w-3.5 h-3.5 fill-tertiary text-tertiary" />
-                      <span className="font-semibold text-on-surface">
+                      <span className="font-semibold text-on-background">
                         {product.rating.toFixed(1)}
                       </span>
                       <span className="text-outline">({product.reviewCount})</span>
@@ -270,23 +272,28 @@ export function CatalogSection({
                   <button
                     type="button"
                     onClick={() => onOpenProduct(product)}
-                    className="text-left font-display text-lg font-semibold text-on-background hover:text-primary transition-colors mb-1 cursor-pointer"
+                    className="text-left font-display text-[1.0625rem] leading-snug font-bold text-on-background hover:text-primary transition-colors mb-1 cursor-pointer"
                   >
                     {product.name}
                   </button>
 
-                  <p className="text-xs text-on-surface-variant mb-4">
+                  <p className="text-xs text-outline mb-5">
                     {product.warranty}
                   </p>
 
-                  <div className="mt-auto">
-                    <div className="flex items-baseline gap-2.5 mb-4 tabular-nums">
-                      <span className="font-display text-2xl font-bold text-primary">
+                  <div className="mt-auto pt-4 border-t border-outline-variant/35">
+                    <div className="flex items-baseline gap-2.5 mb-3.5 tabular-nums">
+                      <span className="font-display text-[1.4rem] font-bold tracking-[-0.02em] text-primary">
                         {formatZmw(product.price)}
                       </span>
                       {product.originalPrice && (
-                        <span className="text-sm text-outline line-through">
+                        <span className="text-xs text-outline line-through">
                           {formatZmw(product.originalPrice)}
+                        </span>
+                      )}
+                      {product.inStock && (
+                        <span className="ml-auto text-[11px] font-semibold text-secondary">
+                          In Stock
                         </span>
                       )}
                     </div>
@@ -295,7 +302,7 @@ export function CatalogSection({
                       <button
                         type="button"
                         onClick={() => onAddToCart(product)}
-                        className={`flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap ${
+                        className={`flex-1 inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl text-sm font-semibold transition-all duration-150 active:scale-[0.98] cursor-pointer whitespace-nowrap ${
                           justAdded
                             ? 'bg-secondary text-white'
                             : 'bg-primary text-white hover:bg-primary-container'
